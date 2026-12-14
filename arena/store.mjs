@@ -1,7 +1,8 @@
-import { cleanPortfolio } from './portfolio.mjs';
-import { cleanStudy } from './study-store.mjs';
-import { cleanLearning } from './learning.mjs?v=daily-10';
-import { cleanOrder, cleanWatch } from './workspace.mjs';
+import { cleanPortfolio } from './portfolio.mjs?v=journal-13-browser-r1';
+import { cleanStudy } from './study-store.mjs?v=journal-13-browser-r1';
+import { cleanLearning } from './learning.mjs?v=journal-13-browser-r1';
+import { cleanOrder, cleanWatch } from './workspace.mjs?v=journal-13-browser-r1';
+import { cleanRecommendation } from './practice-learning.mjs?v=journal-13-browser-r1';
 export const KEY = 'gxb_arena_v2_r1';
 export const LEGACY_BOOK = 'gxb_arena_profiles_v1';
 export const LEGACY_STATE = 'gxb_arena_v1';
@@ -63,8 +64,21 @@ export function cleanState(raw = {}, owner = 'local') {
       correct: record.correct, rounds: record.rounds, provenance: 'legacy-drill',
       scoringVersion: count(record.scoringVersion) && record.scoringVersion > 0 ? record.scoringVersion : null };
     if (number(record.r)) item.r = record.r;
+    const recommendation = cleanRecommendation(record.recommendation);
+    if (recommendation) item.recommendation = recommendation;
     if (typeof record.grade === 'string') item.grade = record.grade.slice(0, 12);
     for (const key of ['minutes', 'xp', 'combo', 'scored']) if (count(record[key])) item[key] = record[key];
+    if (Array.isArray(record.review)) {
+      const rounds = new Map();
+      for (const entry of record.review.slice(0, 10)) {
+        const review = cleanRoundReview(entry);
+        if (review && count(entry.round) && entry.round >= 1 && entry.round <= Math.min(record.rounds, 10) &&
+          DRILLS.includes(entry.drill) && typeof entry.correct === 'boolean') {
+          rounds.set(entry.round, { round: entry.round, drill: entry.drill, correct: entry.correct, ...review });
+        }
+      }
+      if (rounds.size) item.review = [...rounds.values()].sort((a,b) => a.round-b.round);
+    }
     return item;
   });
   if (raw.draft !== undefined) {
@@ -224,6 +238,29 @@ export async function openStore({ storage, locks, notify = () => {} }) {
   };
 }
 
+function cleanRoundReview(value) {
+  const sizes = { question: 360, answer: 120, expected: 120, explanation: 700 };
+  if (!object(value) || !Object.keys(sizes).every(key => typeof value[key] === 'string' && value[key].trim())) return null;
+  const review = Object.fromEntries(Object.entries(sizes).map(([key, limit]) => [key, value[key].trim().slice(0, limit)]));
+  if (value.r === null || number(value.r)) review.r = value.r;
+  if (value.conviction === 'mixed' || value.conviction === 'high') review.conviction = value.conviction;
+  if (value.generator === 1 && count(value.seed) && value.seed <= 0xffffffff) {
+    review.generator = 1;
+    review.seed = value.seed;
+  }
+  const chart = value.chart;
+  if (Array.isArray(chart?.candles) && chart.candles.length <= 128 &&
+      count(chart.decision) && chart.decision > 0 && chart.decision <= chart.candles.length &&
+      chart.candles.every(bar => Array.isArray(bar) && bar.length === 4 && bar.every(number))) {
+    review.chart = { candles: chart.candles.map(bar => [...bar]), decision: chart.decision };
+    for (const key of ['entry', 'stop', 'target', 'holdThreshold', 'exitThreshold']) {
+      if (number(chart[key])) review.chart[key] = chart[key];
+    }
+    if (count(chart.entryIndex) && chart.entryIndex < chart.decision) review.chart.entryIndex = chart.entryIndex;
+  }
+  return review;
+}
+
 function cleanDraft(draft) {
   const session = draft?.session;
   const focuses = ['All Drills', ...DRILLS];
@@ -241,6 +278,9 @@ function cleanDraft(draft) {
     'Invalid practice draft focus counts.');
   return { version: 1, focus: draft.focus, seed: draft.seed,
     session: { id: session.id, round: session.round, start: session.start, rTotal: session.rTotal,
-      results: session.results.map(({ drill, correct, r }) => ({ drill, correct, r })),
+      results: session.results.map(({ drill, correct, r, review }) => {
+        const detail = cleanRoundReview(review);
+        return { drill, correct, r, ...(detail ? { review: detail } : {}) };
+      }),
       focusCounts: { ...session.focusCounts }, ...Object.fromEntries(stats.map(key => [key, session[key]])) } };
 }

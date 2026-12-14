@@ -26,6 +26,7 @@ button:disabled { opacity: .65; cursor: default; }
 .skip { position: absolute; top: -100px; left: 1rem; z-index: 5; background: var(--surface); padding: .5rem; }
 .skip:focus { top: .5rem; }
 .top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 12px clamp(14px, 3vw, 38px); border-bottom: 1px solid var(--border); background: var(--surface); }
+.arena-asue { margin-left: auto; color: var(--gold); font-weight: 700; text-decoration: none; border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; }
 .brand { display: inline-flex; align-items: center; gap: clamp(8px, 1.6vw, 14px); min-height: 44px; text-decoration: none; }
 .brand-mark { display: block; width: clamp(46px, 6vw, 66px); height: auto; flex: none; }
 .brand-wordmark {
@@ -101,6 +102,20 @@ main > .panel + .panel { margin-top: 12px; }
 .practice-note { margin-bottom: 10px; padding-block: 10px; }
 .practice-note p { margin-bottom: 2px; }
 .record-selected { outline: 2px solid var(--gold); outline-offset: 3px; }
+.session-record > summary, .older-sessions > summary, .session-review summary { cursor: pointer; }
+.session-record > summary::-webkit-details-marker { display: none; }
+.session-record > summary strong::before { content: '›'; display: inline-block; margin-inline-end: .55rem; color: var(--gold); }
+.session-record[open] > summary strong::before { transform: rotate(90deg); }
+.session-review { padding: 0 8px 12px 16px; overflow-wrap: anywhere; }
+.review-chart { margin: 0 0 12px; max-width: 760px; }
+.review-chart canvas { display: block; width: 100%; height: auto; border-radius: 8px; }
+.review-chart figcaption { font-size: .8rem; color: var(--muted); margin-top: 6px; }
+.review-actions { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 10px; }
+.review-link { color: var(--gold); text-decoration: underline; text-underline-offset: 3px; }
+.review-question { margin: 6px 0 0 12px; }
+.review-reason { padding: 8px 10px; border-inline-start: 1px solid var(--border); }
+.review-reason p { margin-bottom: 5px; }
+.older-sessions { margin-top: 12px; }
 .training { margin-top: 12px; }
 .availability p { margin: 0; }
 @media (max-width: 660px) {

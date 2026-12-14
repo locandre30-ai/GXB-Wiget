@@ -1,4 +1,4 @@
-import { advancePaper, applyPaperCommand, createPaperAccount, paperSnapshot, settlePaperWeek } from './paper.mjs';
+import { advancePaper, applyPaperCommand, createPaperAccount, paperSnapshot, settlePaperWeek } from './paper.mjs?v=journal-13-browser-r1';
 const HEADER = 'timestamp,open,high,low,close,volume';
 const RESOLUTIONS = [1, 5, 15, 60, 1440];
 const MINUTE = 60_000;

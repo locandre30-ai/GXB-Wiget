@@ -1,4 +1,4 @@
-export const NAV_ORDER = ['home', 'academy', 'practice', 'studio'];
+export const NAV_ORDER = ['home', 'journal', 'academy', 'practice', 'studio'];
 export const WATCH_DEFAULT = {
   gold: ['OANDA:XAUUSD', 'COMEX:GC1!', 'AMEX:GLD'],
   stocks: ['AMEX:SPY', 'NASDAQ:QQQ', 'NASDAQ:AAPL', 'NASDAQ:NVDA']

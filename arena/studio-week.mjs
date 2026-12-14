@@ -1,4 +1,4 @@
-import { parseReplayFile } from './replay.mjs';
+import { parseReplayFile } from './replay.mjs?v=journal-13-browser-r1';
 
 export const WEEK_SOURCE = 'Synthetic practice week';
 export const WEEK_GOAL = [2, 3];

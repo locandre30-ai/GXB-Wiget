@@ -1,5 +1,5 @@
-import { createReplay, datasetId } from './replay.mjs';
-import { practiceWeek, revealPracticeOpening } from './studio-week.mjs';
+import { createReplay, datasetId } from './replay.mjs?v=journal-13-browser-r1';
+import { practiceWeek, revealPracticeOpening } from './studio-week.mjs?v=journal-13-browser-r1';
 const MARKETS = ['gold', 'stocks'];
 const validMoney = value => typeof value === 'number' && Number.isFinite(value) && value > 0 && value <= 1e9;
 const finite = value => typeof value === 'number' && Number.isFinite(value);

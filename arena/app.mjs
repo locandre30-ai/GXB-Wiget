@@ -1,20 +1,30 @@
-import { storageLock } from './storage-lock.mjs';
-import { renderPortfolioLab } from './portfolio-lab.mjs';
-import { savePortfolioWeek } from './portfolio.mjs';
-import { academyDirectory, ambientReflection, renderStudySection, STUDY_SECTIONS } from './academy-library.mjs?v=swings-1';
-import { recordActivity } from './activity.mjs';
-import { GUIDE_NAME, academyDay, academyGrowth, marketObservation, recordPaperDecision, reinforcementDrills } from './learning.mjs?v=daily-10';
-import { setupNavigation } from './navigation.mjs?v=save-1';
-import { marketBrief, watchlist } from './market-watch.mjs';
-import { clearStudio, renderStudio } from './studio.mjs?v=scale-1';
-import { exportBook, importBook, newProfile, openStore, PALETTES } from './store.mjs?v=daily-10';
-import { LocalIdentity } from './identity.mjs?v=save-1';
+import { storageLock } from './storage-lock.mjs?v=journal-13-browser-r1';
+import { renderPortfolioLab } from './portfolio-lab.mjs?v=journal-13-browser-r1';
+import { savePortfolioWeek } from './portfolio.mjs?v=journal-13-browser-r1';
+import { academyDirectory, ambientReflection, renderStudySection, STUDY_SECTIONS } from './academy-library.mjs?v=journal-13-browser-r1';
+import { recordActivity } from './activity.mjs?v=journal-13-browser-r1';
+import { GUIDE_NAME, academyDay, academyGrowth, marketObservation, recordPaperDecision, reinforcementDrills } from './learning.mjs?v=journal-13-browser-r1';
+import { setupNavigation } from './navigation.mjs?v=journal-13-browser-r1';
+import { marketBrief, watchlist } from './market-watch.mjs?v=journal-13-browser-r1';
+import { clearStudio, renderStudio } from './studio.mjs?v=journal-13-browser-r1';
+import { DRILLS, exportBook, importBook, newProfile, openStore, PALETTES } from './store.mjs?v=journal-13-browser-r1';
+import { lessonTitles as lessons, lessonChapter, lessonRoute, practiceMarket, recommendationReason } from './practice-learning.mjs?v=journal-13-browser-r1';
+import { LocalIdentity } from './identity.mjs?v=journal-13-browser-r1';
 
+import { journal } from './journal.mjs?v=journal-13-browser-r1';
 const workspace = document.querySelector('#workspace');
+function mountJournal(mode, parent) {
+  if (guest && mode !== 'journal') return;
+  const root = node('div');
+  parent.append(root);
+  const tracks = ['gold', 'bitcoin'].map(m => [m, progressFor(activeProfile().state, m).count]);
+  journal(root, guest ? null : store.book.active, tracks, mode, activeProfile().name);
+}
 const navigation = document.querySelector('#navigation');
 const storageStatus = document.querySelector('#storage');
 const routes = new Set(['entrance', 'home', 'academy', 'practice', 'studio', 'portfolio', 'performance', 'settings']);
 
+routes.add('journal');
 let guest = false;
 let guestBook;
 let choice;
@@ -288,6 +298,8 @@ window.gxbTraining = {
       market: element.dataset.market,
       lesson: element.dataset.lesson,
       focus: element.dataset.focus,
+      reinforce: element.dataset.reinforce === 'true',
+      retry: element.retrySetup,
       book: { ...snapshot, profiles: { [id]: snapshot.profiles[id] } },
       save(updated) {
         if (guestAtConnect) {
@@ -307,19 +319,19 @@ window.gxbTraining = {
   }
 };
 
-function renderTraining(view, market, lesson, focus) {
+function renderTraining(view, market, lesson, focus, { reinforce = false, retry } = {}) {
   frame = node('iframe', undefined, 'training');
   frame.dataset.view = view;
   if (market) frame.dataset.market = market;
   if (/^[0-6]$/.test(lesson ?? "")) frame.dataset.lesson = lesson;
   if (focus) frame.dataset.focus = focus;
+  if (reinforce) frame.dataset.reinforce = 'true';
+  frame.retrySetup = retry;
   frame.title = view === 'academy' ? 'Academy lesson workspace' : 'Free Practice training';
-  frame.src = './practice.html?v=practice-log-1&view=' + view;
+  frame.src = './practice.html?v=journal-13-browser-r1&view=' + view;
   workspace.append(frame);
 }
 
-const lessons = ['Meet the market', 'Read the trend', 'Understand pullbacks', 'Define risk',
-  'Practice entries', 'Manage exits', 'Review a session'];
 const marketNames = { gold: 'Gold', bitcoin: 'Bitcoin', stocks: 'Stocks and ETFs' };
 
 function activeProfile() {
@@ -378,6 +390,122 @@ function marketButton(title, description, current, callback) {
   return button;
 }
 
+function reviewChart(chart, levels) {
+  const figure = node('figure', undefined, 'review-chart');
+  const canvas = node('canvas');
+  canvas.width = 840;
+  canvas.height = 290;
+  canvas.setAttribute('role', 'img');
+  canvas.setAttribute('aria-label', 'Original synthetic setup and revealed outcome. The shaded region follows the decision candle.');
+  const context = canvas.getContext('2d');
+  const { candles, decision } = chart;
+  const high = Math.max(...candles.map(bar => bar[1]), ...levels.map(([, price]) => price));
+  const low = Math.min(...candles.map(bar => bar[2]), ...levels.map(([, price]) => price));
+  const step = 800 / candles.length;
+  const y = price => 18 + (high - price) / (high - low || 1) * 254;
+  context.fillStyle = '#101a2a';
+  context.fillRect(0, 0, 840, 290);
+  context.fillStyle = '#24344a';
+  context.fillRect(20 + decision * step, 0, (candles.length - decision) * step, 290);
+  for (const [index, [open, high, low, close]] of candles.entries()) {
+    const x = 20 + (index + .5) * step;
+    context.fillStyle = close >= open ? '#44dfb0' : '#ff789a';
+    context.fillRect(x - 1, y(high), 2, Math.max(1, y(low) - y(high)));
+    context.fillRect(x - step * .3, Math.min(y(open), y(close)), step * .6, Math.max(2, Math.abs(y(close) - y(open))));
+    if (index === chart.entryIndex) {
+      context.strokeStyle = '#e8cb80';
+      context.strokeRect(x - step * .43, y(high) - 3, step * .86, y(low) - y(high) + 6);
+    }
+  }
+  context.setLineDash([6, 4]);
+  context.font = '15px system-ui';
+  for (const [label, price, color] of levels) {
+    context.strokeStyle = context.fillStyle = color;
+    context.beginPath();
+    context.moveTo(20, y(price));
+    context.lineTo(820, y(price));
+    context.stroke();
+    context.fillText(label, 25, y(price) - 3);
+  }
+  figure.append(canvas, node('figcaption', 'Original 5-minute candles · Shaded area shows the candles revealed after your decision.'));
+  return figure;
+}
+
+function sessionReview(event, state) {
+  const review = node('div', undefined, 'session-review');
+  const { review: rounds, rounds: total, recommendation, id, title } = event;
+  const market = recommendation?.market ?? practiceMarket(state);
+  if (recommendation) review.append(node('p', 'GXB AI · ' + recommendationReason(recommendation)),
+    link('Recommended lesson · ' + lessons[recommendation.chapter],
+      '#' + lessonRoute(market, recommendation.chapter, recommendation.drill), 'review-link'));
+  if (!rounds?.length) {
+    review.append(node('p', 'This session has a score summary. Individual answers were not saved.'));
+    return review;
+  }
+  if (rounds.length < total) review.append(node('p', rounds.length + ' of ' + total + ' rounds have saved answer details.'));
+  const filters = new Map([
+    ['All setups', () => true],
+    ['Incorrect setups', round => !round.correct],
+    ['Correct setups', round => round.correct]
+  ]);
+  if (rounds.some(round => typeof round.r === 'number')) filters.set('Negative R outcomes', round => round.r < 0);
+  const [field, filter] = select('Filter setups', [...filters.keys()].map(label => [label, label]), 'All setups');
+  const list = node('div');
+  review.append(field, list);
+  function paint() {
+    const matching = rounds.filter(filters.get(filter.value));
+    list.replaceChildren();
+    if (!matching.length) list.append(node('p', 'No saved setups match this filter.'));
+    for (const round of matching) {
+      const question = node('details', undefined, 'review-question');
+      const reason = node('div', undefined, 'review-reason');
+      const outcome = round.r === undefined ? 'R outcome unavailable' :
+        round.r === null ? 'No scored R outcome' : (round.r > 0 ? '+' : '') + round.r + 'R';
+      reason.append(node('p', round.question),
+        node('p', 'Your decision · ' + round.answer),
+        node('p', 'Expected decision · ' + round.expected),
+        node('p', 'Outcome · ' + (round.correct ? 'Correct' : 'Incorrect') + ' · ' + outcome),
+        node('p', round.explanation));
+      if (round.chart) {
+        const levels = [
+          ['Entry', round.chart.entry, '#e8cb80'], ['Stop', round.chart.stop, '#ff789a'],
+          ['Target', round.chart.target, '#44dfb0'], ['Hold threshold', round.chart.holdThreshold, '#44dfb0'],
+          ['Exit threshold', round.chart.exitThreshold, '#ff789a']
+        ].filter(([, price]) => price !== undefined);
+        const showChart = () => {
+          if (!question.open) return;
+          reason.prepend(reviewChart(round.chart, levels));
+          question.removeEventListener('toggle', showChart);
+        };
+        question.addEventListener('toggle', showChart);
+        if (levels.length) reason.append(node('p', levels.map(([label, price]) => label + ' ' + price.toFixed(2)).join(' · ')));
+        if (round.chart.stop !== undefined) reason.append(node('small',
+          'Simulated plan · 1R risk and 2R target. If both levels are touched in one candle, the stop takes precedence.'));
+        if (round.chart.holdThreshold !== undefined) reason.append(node('small',
+          'Exits are scored from the decision candle. Banking is 0R from that point. Holding is scored at +1R or −1R.'));
+      } else {
+        reason.append(node('small', 'The original chart is unavailable for this saved setup.'));
+      }
+      const chapter = lessonChapter(round.drill);
+      const actions = node('div', undefined, 'review-actions');
+      if (chapter !== undefined) actions.append(link(lessons[chapter],
+        '#' + lessonRoute(market, chapter, round.drill), 'review-link'));
+      if (canRetry(round, title)) actions.append(link('Retry Setup',
+        '#practice/retry/' + encodeURIComponent(id) + '/' + round.round, 'review-link'));
+      reason.append(actions);
+      question.append(node('summary', 'Setup ' + round.round + ' · ' + round.drill + ' · ' + (round.correct ? 'Correct' : 'Incorrect')), reason);
+      list.append(question);
+    }
+  }
+  filter.addEventListener('change', paint);
+  paint();
+  return review;
+}
+
+function canRetry(round, focus) {
+  return round?.generator === 1 && (focus === 'All Drills' || DRILLS.includes(focus));
+}
+
 function recent(state, full = false) {
   const panel = node('section', undefined, 'panel activity');
   panel.append(node('h2', full ? 'Completed session history' : 'Recent training activity'));
@@ -385,6 +513,9 @@ function recent(state, full = false) {
     id: record.id,
     date: record.date,
     title: record.focus,
+    review: record.review,
+    recommendation: record.recommendation,
+    rounds: record.rounds,
     detail: [record.grade ? 'Grade ' + record.grade : '', record.correct + '/' + record.rounds + ' correct',
       record.r === undefined ? '' : (record.r > 0 ? '+' : '') + record.r.toFixed(1) + 'R']
       .filter(Boolean).join(' · ')
@@ -403,17 +534,30 @@ function recent(state, full = false) {
   }
   events.sort((a, b) => b.date.localeCompare(a.date));
   if (!events.length) panel.append(node('p', full ? 'No individual session records are available. Recorded totals are shown separately.' : 'Completed sessions and dated lessons will appear here.'));
-  for (const event of full ? events : events.slice(0, 5)) {
-    const row = node('article', undefined, 'record');
-    if (full && event.id && location.hash === '#performance/' + encodeURIComponent(event.id)) {
-      row.classList.add('record-selected');
-      row.tabIndex = -1;
-    }
+  const visible = full ? events : events.slice(0, 5);
+  const older = full && visible.length > 8 ? node('details', undefined, 'older-sessions') : null;
+  if (older) older.append(node('summary', 'Older sessions (' + (visible.length-8) + ')'));
+  for (const [index, event] of visible.entries()) {
+    const row = node(full ? 'summary' : 'article', undefined, 'record');
     const date = node('time', new Date(event.date).toLocaleDateString());
     date.dateTime = event.date;
     row.append(node('strong', event.title), date, node('small', event.detail));
-    panel.append(row);
+    if (!full) { panel.append(row); continue; }
+    const session = node('details', undefined, 'session-record');
+    if (event.id && location.hash === '#performance/' + encodeURIComponent(event.id)) {
+      row.classList.add('record-selected');
+      session.open = true;
+      if (older && index>=8) older.open = true;
+    }
+    session.append(row);
+    const showReview = () => {
+      if (session.open && session.children.length === 1) session.append(sessionReview(event, state));
+    };
+    session.addEventListener('toggle', showReview);
+    showReview();
+    (older && index>=8 ? older : panel).append(session);
   }
+  if (older) panel.append(older);
   return panel;
 }
 
@@ -448,7 +592,7 @@ function renderHome() {
   metrics.setAttribute('aria-label', 'Training metrics');
   metrics.append(metric('Academy progress', progress.count + ' / 7', marketNames[track] + ' track'),
     metric('Recorded sessions', String(state.sessions), state.history.length + ' with saved details'),
-    metric('Drill accuracy', chartAccuracy(state), state.rounds + ' recorded decisions'));
+    metric('Lifetime drill accuracy', chartAccuracy(state), state.rounds + ' recorded decisions'));
   const markets = node('section', undefined, 'panel');
   const marketGrid = node('div', undefined, 'two');
   markets.append(node('h2', 'Select your market'), marketGrid);
@@ -493,7 +637,9 @@ function renderHome() {
   columns.append(actions, recent(state));
   const training = node('div', undefined, 'dashboard-main');
   markets.classList.add('dashboard-markets');
-  training.append(heading, mobileDisclosure('Training metrics', metrics, 'dashboard-metrics'), markets, columns);
+  training.append(heading);
+  mountJournal('home', training);
+  training.append(mobileDisclosure('Training metrics', metrics, 'dashboard-metrics'), markets, columns);
   const rail = node('aside', undefined, 'dashboard-rail');
   const title = marketNames[profile.market];
   const watch = watchlist(profile, title, async (market, symbols) => {
@@ -588,7 +734,9 @@ function renderLearningActivity() {
 
 function renderAcademy() {
   const state = activeProfile().state;
-  const [, page, target] = location.hash.split('/');
+  const [, page, target, mode, skill] = location.hash.split('/');
+  if (!page) mountJournal('academy', workspace);
+  if (!page) workspace.append(link('Learn About Asue', 'https://asue.whoiskingdarius.com/asue/#learn'));
   if (Object.hasOwn(STUDY_SECTIONS, page)) {
     if (guest) workspace.append(node('p', 'Guest study stays in this tab. Create a local profile before closing it to keep your library.', 'notice'),
       link('Create or switch profile', '#entrance'));
@@ -610,7 +758,9 @@ function renderAcademy() {
       nav.append(tab);
     }
     workspace.append(nav);
-    renderTraining('academy', page, target);
+    const reinforce = mode === 'reinforce' && /^[0-6]$/.test(target ?? '');
+    const focus = reinforce ? DRILLS.find(drill => encodeURIComponent(drill) === skill && lessonChapter(drill) === Number(target)) : undefined;
+    renderTraining('academy', page, target, focus, { reinforce });
     return;
   }
 
@@ -654,12 +804,29 @@ function renderAcademy() {
 
 function renderPractice() {
   const state = activeProfile().state;
+  const [, mode, target, setup] = location.hash.split('/');
+  if (mode === 'retry') {
+    const session = state.history.find(record => encodeURIComponent(record.id) === target);
+    const round = session?.review?.find(entry => String(entry.round) === setup);
+    if (canRetry(round, session?.focus)) {
+      workspace.append(node('p', 'Replay the original setup. This retry is unscored.'));
+      renderTraining('practice', undefined, undefined, undefined, {
+        retry: { focus: session.focus, seed: round.seed, round: round.round, sessionId: session.id }
+      });
+    } else {
+      workspace.append(node('p', 'This setup is unavailable for retry.'), link('Back to Performance', '#performance'));
+    }
+    return;
+  }
   const report = location.hash === '#practice/daily' && state.learning.daily.find(item => item.day === academyDay());
-  const focus = report ? reinforcementDrills[report.chapter] : undefined;
+  const focus = report ? reinforcementDrills[report.chapter] :
+    mode === 'focus' ? DRILLS.find(drill => encodeURIComponent(drill) === target) : undefined;
   const panel = node('section', undefined, 'panel practice-note');
   panel.append(node('p', 'Read 10 simulated charts. Your results go to Performance when you finish.'));
   if (state.draft?.session.results.length) panel.append(node('small',
     'Continuing your session · ' + state.draft.session.results.length + ' of 10 answered.'));
+  if (focus && !report) panel.append(node('p', 'Academy reinforcement · ' + focus +
+    (state.draft?.session.results.length && state.draft.focus !== focus ? ' · Finish your saved session to start this drill.' : '')));
   if (report) {
     panel.append(node('p', 'Today’s reinforcement · ' + focus + (state.draft?.session.results.length && state.draft.focus !== focus ? ' · Finish your saved draft or select this drill when ready.' : '')));
     const symbol = report.market === 'bitcoin' ? 'COINBASE:BTCUSD' : 'OANDA:XAUUSD';
@@ -677,7 +844,7 @@ function renderPerformance() {
   const state = activeProfile().state;
   const metrics = node('section', undefined, 'metrics');
   metrics.append(metric('Recorded sessions', String(state.sessions), state.history.length + ' with saved details'),
-    metric('Drill accuracy', chartAccuracy(state), state.rounds + ' recorded decisions'),
+    metric('Lifetime drill accuracy', chartAccuracy(state), state.correct + ' / ' + state.rounds + ' recorded decisions, including saved draft answers'),
     metric('Experience', state.xp + ' XP', state.dayStreak + '-day streak · Best combo ×' + state.bestCombo));
   const skills = node('section', undefined, 'panel activity');
   skills.append(node('h2', 'Accuracy by drill'));
@@ -722,6 +889,7 @@ function render(focus = false) {
     if (guest || store.book.active) renderLearningActivity();
   }
   if (page === 'home') renderHome();
+  if (page === 'journal') mountJournal('journal', workspace);
   if (page === 'academy') renderAcademy();
   if (page === 'practice') renderPractice();
   if (page === 'studio') {

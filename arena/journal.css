@@ -1,0 +1,65 @@
+.journal {font-variant-numeric:tabular-nums;overflow-wrap:anywhere;min-width:0}
+.journal:empty{display:none}
+.journal .panel,.journal details,.journal .jm,.journal .ja,.journal .jf{margin:12px 0}
+.journal h2,.journal h3{margin:0 0 10px}
+.journal small,.journal label,.journal p{color:var(--muted)}
+.journal small,.journal b,.journal strong,.journal em{display:block}
+.journal em{font-style:normal;color:var(--error)}
+.journal .ja,.journal .jr{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.journal .tabs button{margin-left:auto}
+.journal .jr{padding:12px 0;border-top:1px solid var(--border);justify-content:space-between;text-decoration:none;color:var(--ink)}
+.journal .jr:hover b,.journal summary,.journal strong{color:var(--gold)}
+.journal .jr span:last-child{text-align:right}
+.journal .jf,.journal .jm,.journal .jsplit{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:12px}
+.journal .jsplit{grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr))}
+.journal .jm{grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));padding:16px;background:var(--panel);border-radius:10px}
+.journal strong{font-size:1.35rem}
+.journal :is(input:not([type=checkbox]),textarea,select){display:block;width:100%;min-width:0;margin-top:4px;font-size:16px;padding:9px}
+.journal textarea{font:inherit;background:var(--background);border:1px solid var(--border);border-radius:8px;color:var(--ink);min-height:76px}
+.journal input[type=checkbox]{min-height:0;accent-color:var(--gold)}
+.journal label{min-width:0;font-size:.9rem}
+.journal summary{cursor:pointer;padding:12px 0;font-weight:600;border-top:1px solid var(--border)}
+.journal img{max-width:100%;margin:auto}
+.journal .save{position:sticky;bottom:0;background:var(--surface);padding:10px 0;border-top:1px solid var(--border)}
+@media(max-width:540px){
+.journal .jf{grid-template-columns:repeat(2,minmax(0,1fr))}
+.journal .jf label:has(textarea),.journal .jf label:has(input[type=datetime-local]),.journal .jf label:has(input[type=file]),.journal .jf img{grid-column:1/-1}
+.journal .ja :is(.button,button){font-size:.86rem;padding:10px 8px}
+.journal .tabs button{margin-left:0}
+.journal .jf :is(input,select){padding:6px}
+}
+.journal .tabs [aria-current=page]{border-color:var(--gold);color:var(--gold)}
+.journal fieldset{border:0;padding:0;min-width:0}
+.journal .audit p{border-left:2px solid var(--gold);padding-left:12px}
+.journal #archive,.journal #secret,.journal #correct select{max-width:100%}
+.journal #recovery button,.journal #correct button,.journal label button{margin:8px 0}
+@media(max-width:540px){
+ .journal .jf,.journal .ja{gap:8px}
+ .journal .jf label:has([name=asset]),.journal .jf label:has([name=activity]),.journal .jf label:has([name=session]){grid-column:1/-1}
+ .journal :is(input,select,textarea){font-size:16px!important}
+ .journal input[type=file]{white-space:normal}
+ .journal .save{padding-bottom:max(8px,env(safe-area-inset-bottom))}
+ .journal .panel{padding:12px}
+ .journal .jf label:has([type=datetime-local]) input{appearance:none;min-height:44px}
+}
+@media(max-width:540px){
+ .journal .jf label:has([name=qty]){grid-column:1/-1}
+ .journal .jf:has([name=change]) label:has([name=qty]),.journal #correct label:has([name=qty]){grid-column:auto}
+ .journal .jf label:has([name=qty]) input{width:100%}
+ .journal .jf label:has([name=beforeFile]),.journal .jf label:has([name=afterFile]){overflow:hidden}
+ .journal #approve{width:20px;height:20px;vertical-align:middle}
+}
+@media(max-width:379px){
+ body:has(.journal) .top{padding-inline:8px;gap:6px}
+ body:has(.journal) .brand-wordmark{white-space:normal;letter-spacing:.05em;font-size:.75rem}
+ body:has(.journal) .top :is(.nav-menu,.arena-asue){padding-inline:8px}
+}
+@media(max-width:540px){
+ .journal .save{position:static}
+ .journal :is(input,textarea,select){scroll-margin-block:80px}
+ .journal #correct label,.journal #recovery label{display:block;margin-block:8px}
+}
+.journal #local,.journal #remote{white-space:pre-line;font-variant-numeric:tabular-nums}
+.journal :is(#owner,#code,#portable,#password){margin:6px 0 12px}
+.journal #message{color:var(--gold)}
+.journal #pair{user-select:all}

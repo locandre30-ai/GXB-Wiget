@@ -1,4 +1,4 @@
-import { accountTotals, depositCash, newPaperPortfolio, portfolioReplay } from './portfolio.mjs';
+import { accountTotals, depositCash, newPaperPortfolio, portfolioReplay } from './portfolio.mjs?v=journal-13-browser-r1';
 
 const markets = [['gold', 'Gold · XAU/USD'], ['stocks', 'Stocks & ETFs']];
 const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });

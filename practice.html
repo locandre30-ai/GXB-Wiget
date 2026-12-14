@@ -4,10 +4,10 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>GXB — ICC Practice Arena</title>
-  <link rel="stylesheet" href="./arena/market-art.css">
-  <link rel="stylesheet" href="./arena/academy-art.css">
-  <link rel="stylesheet" href="./arena/journey-art.css">
-  <link rel="stylesheet" href="./arena/guide-avatar.css">
+  <link rel="stylesheet" href="./arena/market-art.css?v=journal-13-browser-r1">
+  <link rel="stylesheet" href="./arena/academy-art.css?v=journal-13-browser-r1">
+  <link rel="stylesheet" href="./arena/journey-art.css?v=journal-13-browser-r1">
+  <link rel="stylesheet" href="./arena/guide-avatar.css?v=journal-13-browser-r1">
   <style>
     /* ==========================================================
       GXB — ICC Practice Arena
@@ -373,24 +373,6 @@
       color: rgba(234,242,255,.62);
     }
 
-    /* Coach card in summary */
-    .coach{
-      text-align:left;
-      margin: 4px 0 14px;
-      padding: 12px 14px;
-      border-radius: 12px;
-      border: 1px solid rgba(103,214,255,.22);
-      background: rgba(103,214,255,.05);
-      font-size: 12.5px; line-height: 1.6;
-      color: rgba(234,242,255,.85);
-    }
-    .coach .ck{
-      font-size: 10.5px; letter-spacing:.14em; text-transform:uppercase;
-      color: var(--holoA); font-weight:700; display:block; margin-bottom: 4px;
-    }
-    .coach ul{ margin: 0; padding-left: 18px; }
-    .coach li{ margin: 3px 0; }
-
     /* Stage */
     .stage{
       position:relative;
@@ -497,7 +479,15 @@
     .sStat .v{ font-size: 22px; font-weight:800; }
     .sStat .k{ font-size: 10.5px; letter-spacing:.12em; text-transform:uppercase; color: var(--muted); margin-top:2px; }
     .sNote{ font-size: 12.5px; color: var(--muted); line-height: 1.5; margin: 10px 0 14px; }
-    .sBtns{ display:flex; gap:10px; flex-wrap:wrap; }
+    .sBtns{ display:flex; justify-content:center; gap:10px; flex-wrap:wrap; }
+    .sessionNext { margin: 12px 0; padding: 12px; border: 1px solid rgba(205,177,106,.35); border-radius: 10px; }
+    .sessionNext h2, .sessionNext p { margin: 0 0 5px; }
+    .sessionNext h2 { font-size: 14px; color: var(--gold); }
+    .sessionNext .sNote { margin: 5px 0 0; }
+    .sBtns .learningPrimary { background: var(--gold); color: #172131; }
+    .performanceLink { display: inline-block; margin-top: 12px; color: var(--gold); font-size: 13px; }
+    .performanceLink[hidden] { display: none; }
+    .setup-retry #chips [data-focus] { display: none; }
     .logbox{
       display:none;
       width:100%; margin-top:12px;
@@ -715,18 +705,19 @@
       </div>
 
       <!-- Session summary -->
-      <div class="summary" id="summary" role="dialog" aria-label="Session summary">
+      <div class="summary" id="summary" role="dialog" aria-label="Session summary" tabindex="-1">
         <div class="sCard">
           <div class="kicker" style="margin:0 auto;"><span class="dot"></span> Session Complete</div>
           <div class="grade" id="gGrade">A</div>
           <div class="subtitle" id="gTitle">Sniper Session</div>
           <div class="sStats">
-            <div class="sStat"><div class="v" id="gAcc">0%</div><div class="k">Accuracy</div></div>
+            <div class="sStat"><div class="v" id="gAcc">0%</div><div class="k">Session Accuracy</div></div>
             <div class="sStat"><div class="v" id="gR">+0.0</div><div class="k">Total R</div></div>
             <div class="sStat"><div class="v" id="gCombo">x0</div><div class="k">Best Combo</div></div>
             <div class="sStat"><div class="v" id="gXP">+0</div><div class="k">XP Earned</div></div>
           </div>
           <p class="sNote" id="gNote"></p>
+          <p class="sNote" id="lifetimeAccuracy"></p>
           <p class="sNote" id="sessionSaveStatus" role="status"></p>
           <p class="sNote" id="practiceGuide" role="status"><span class="gxb-guide-avatar" aria-hidden="true"></span><span id="practiceGuideMessage"></span></p>
           <div class="kingdom" id="kingdom" style="display:none;">
@@ -734,12 +725,18 @@
             <p class="kLine" id="kLine"></p>
             <p class="kWhy" id="kWhy"></p>
           </div>
-          <div class="coach" id="coach" style="display:none;"><span class="ck">🧠 Coach read — from your logged reps only</span><ul id="coachList"></ul></div>
+          <section class="sessionNext" aria-labelledby="recommendedHeading">
+            <h2 id="recommendedHeading">Recommended Next Step</h2>
+            <p><strong id="recommendedTitle"></strong></p>
+            <p class="sNote" id="recommendedSkill"></p>
+            <p class="sNote" id="recommendedReason"></p>
+          </section>
           <div class="sBtns">
-            <button class="btn" id="viewPerformance" hidden>View in Performance</button>
+            <button class="btn learningPrimary" id="continueLearning" disabled>Continue Learning</button>
+            <button class="btn" id="again">Start Another Practice Session</button>
             <button class="btn" id="copyLog">Copy Session Log</button>
-            <button class="btn next" id="again">Start another session</button>
           </div>
+          <a class="performanceLink" id="viewPerformance" hidden><span aria-hidden="true">↗ </span>View Performance &amp; Review Mistakes</a>
           <textarea class="logbox" id="logBox" readonly aria-label="Session log text"></textarea>
         </div>
       </div>
@@ -754,12 +751,13 @@
       location.hostname === "locandre30-ai.github.io" &&
       location.pathname.toLowerCase() === "/gxb-wiget/practice.html" &&
       new URLSearchParams(location.search).get("legacy") !== "1") {
-    location.replace(new URL("./arena.html", location.href));
+    location.replace(new URL("./arena.html?v=journal-13-browser-r1", location.href));
   } else
   (async () => {
-    const { connectTraining, cleanState } = await import("./arena/training.mjs?v=daily-10");
-    const { CHECK_INS, recordActivity, pressureQuestion, tutoringEvidence, latestCheckIn } = await import("./arena/activity.mjs?v=daily-10");
-    const { GUIDE_NAME, DAILY_QUESTIONS, dailyApplications, academyDay, academyGrowth, reinforcementDrills, cleanIntroduction, introductionReply, bitcoinLessons, bitcoinReads, checkpointCues, cleanLearning, learningFocus, recordCheckpoint, recoveryQuestions } = await import("./arena/learning.mjs?v=daily-10");
+    const { connectTraining, cleanState } = await import("./arena/training.mjs?v=journal-13-browser-r1");
+    const { lessonTitles, lessonChapter, lessonRoute, recommendLesson, recommendationReason } = await import("./arena/practice-learning.mjs?v=journal-13-browser-r1");
+    const { CHECK_INS, recordActivity, pressureQuestion, tutoringEvidence, latestCheckIn } = await import("./arena/activity.mjs?v=journal-13-browser-r1");
+    const { GUIDE_NAME, DAILY_QUESTIONS, dailyApplications, academyDay, academyGrowth, reinforcementDrills, cleanIntroduction, introductionReply, bitcoinLessons, bitcoinReads, checkpointCues, cleanLearning, learningFocus, recordCheckpoint, recoveryQuestions } = await import("./arena/learning.mjs?v=journal-13-browser-r1");
     "use strict";
     /* ==========================================================
       ICC Practice Arena engine
@@ -800,14 +798,12 @@
       elevated, intentional — never hype, never corporate.
     ========================================== */
     const KINGDOM_NOTES = [
-      { // The honest one: read well but bled R. No congratulation here.
+      {
         when: c => c.acc >= 70 && c.rTotal < 0,
         lines: [
-          "Reading the chart is vision. Keeping the R is stewardship. Today the vision outran the stewardship — that's the gap to close.",
-          "Correction isn't failure. It's the throne adjusting its own posture before it costs you more.",
-          "Being right is ego. Being paid is discipline. Today the tape gave you the read and took the reward."
+          "Bring the same patience to your review that you bring to reading the chart. Start with the decisions that moved your R."
         ],
-        why: c => `Earned this read: ${c.correct}/${c.rounds} correct but ${c.rTotal.toFixed(1)}R on the session — accuracy high, management leaking.`
+        why: c => `${c.correct}/${c.rounds} correct across all setups. Scored outcomes totaled ${c.rTotal.toFixed(1)}R.`
       },
       { // Big R banked
         when: c => c.rTotal >= 5,
@@ -1401,6 +1397,7 @@
           if(res===null) return truth==="skip"
             ? "Nothing resolved cleanly — flat was the trade. Capital preserved <b>is</b> a win."
             : `There was a clean ${truth} here — review what the structure was telling you.`;
+          if(res===0) return "The replay ended before your stop or target was reached. This decision scored 0R.";
           return res>0 ? `${T("target","Target")} hit. Entry, ${T("stop","stop")}, and ${T("structure","structure")} all lined up.`
                        : `Stopped out. Loss taken at ${T("r","1R")} exactly as planned — that's discipline, note the context.`;
         }
@@ -1510,9 +1507,10 @@
         options:[{key:"take",label: dir>0 ? "Chase It Long" : "Chase It Short"},{key:"wait",label:"Wait / No Chase"}],
         truth, isTrade:true, entry, stopDist, dir,
         lines:null,
-        explain:(res)=> truth==="wait"
-          ? "The move breathed and late entries got stopped. FOMO is the most expensive indicator."
-          : "This one kept going — rare, but the discipline of waiting still wins over time."
+        explain:(res)=> res===-1 ? "The chase hit the planned stop for −1R." :
+          res===0 ? "The replay ended before the chase hit the stop or target. The decision scored 0R." :
+          truth==="wait" ? "A late entry did not reach its target before the stop or the end of this replay." :
+          "The move continued far enough for a late entry to reach its target on this replay."
       };
     }
 
@@ -1740,6 +1738,7 @@
     let scenarioSeed = null;
     let chartMinutes = 5;
     let inspectedBar = -1;
+    let pendingFocus;
     let chartView = {}, chartGeometry, chartPointer, chartDrag;
 
     function newSession(){
@@ -1815,6 +1814,21 @@
 
     function resumePractice(){
       $("iccReplay").hidden=true;
+      if(connection.retry){
+        const { focus, seed, round, sessionId } = connection.retry;
+        FOCUS = focus;
+        SES = { round };
+        scenarioSeed = seed;
+        document.body.classList.add("setup-retry");
+        showRound();
+        $("roundLbl").textContent = "Retry Setup · Unscored";
+        const back = document.createElement("button");
+        back.className = "btn";
+        back.textContent = "Back to session review";
+        back.onclick = () => connection.exit("performance/" + encodeURIComponent(sessionId));
+        $("answers").append(back);
+        return;
+      }
       const recommended = FOCI.includes(connection.focus) ? connection.focus : undefined;
       if(!ST.draft || (recommended && ST.draft.focus!==recommended && !ST.draft.session.results.length)){
         FOCUS = recommended ?? FOCI[0];
@@ -1823,6 +1837,7 @@
         return;
       }
       const draft = structuredClone(ST.draft);
+      if(recommended && draft.focus !== recommended) pendingFocus = recommended;
       FOCUS = draft.focus;
       SES = draft.session;
       scenarioSeed = draft.seed;
@@ -2027,6 +2042,12 @@
       });
     }
 
+    function plainDrillText(markup){
+      const template = document.createElement("template");
+      template.innerHTML = markup.replaceAll(/<br\s*\/?\s*>/gi," ");
+      return template.content.textContent.replaceAll(/\s+/g," ").trim();
+    }
+
     async function answer(key, btnEl){
       if(answering) return;
       answering = true;
@@ -2064,9 +2085,32 @@
       if(tradeR !== null) SES.rTotal += tradeR;
       if(tradeR !== null && tradeR < 0) SES.losses++;
       if(correct && (key === "skip" || key === "wait")) SES.waits++;
-      SES.results.push({drill: CUR.drill, correct, r: tradeR});
+      const truthLabel = CUR.options.find(option=>option.key===CUR.truth)?.label ?? CUR.truth;
+      const chosenLabel = CUR.options.find(option=>option.key===key)?.label ?? key;
+      const explanation = CUR.explain(tradeR);
+      if(connection.retry){
+        btnEl.classList.add(correct ? "good" : "bad");
+        $("verdict").textContent = (correct ? "Correct" : "Expected: " + plainDrillText(truthLabel)) +
+          ". " + plainDrillText(explanation) + (tradeR === null ? "" : ` · ${tradeR > 0 ? "+" : ""}${tradeR}R`);
+        $("answers").lastElementChild.disabled = false;
+        $("answers").lastElementChild.focus();
+        answering = false;
+        return;
+      }
+      const levels = CUR.drill === "Exits" ? {
+        entryIndex: CUR.entryMark.idx, holdThreshold: CUR.assist[0].p, exitThreshold: CUR.assist[1].p
+      } : {};
+      SES.results.push({drill: CUR.drill, correct, r: tradeR, review: {
+        generator: 1, seed: scenarioSeed, conviction: CUR.conviction,
+        chart: { candles: [...CUR.bars, ...CUR.future].map(({o,h,l,c}) =>
+          [o,h,l,c].map(price => Number(price.toFixed(4)))),
+          decision: CUR.bars.length, ...CUR.lines, ...levels },
+        question: plainDrillText(CUR.prompt), answer: plainDrillText(chosenLabel), expected: plainDrillText(truthLabel),
+        explanation: plainDrillText(explanation) + (!correct && CUR.conviction==="mixed"
+          ? " This was a low-conviction setup. The evidence was mixed, so another read could still be defensible." : "")
+      }});
       SES.focusCounts[CUR.drill] = (SES.focusCounts[CUR.drill]||0) + (correct?1:0);
-      // lifetime per-skill stats (feeds the coach — logged reps only)
+      // Profile-wide per-skill totals include saved draft answers.
       const sk = ST.skills[CUR.drill] || (ST.skills[CUR.drill] = {rounds:0, correct:0, rSum:0, rCount:0});
       sk.rounds++; if(correct) sk.correct++;
       if(tradeR !== null){ sk.rSum += tradeR; sk.rCount++; }
@@ -2093,13 +2137,12 @@
       paintMeters();
 
       // verdict
-      const truthLabel = (CUR.options.find(o=>o.key===CUR.truth)||{}).label || CUR.truth;
       const rTxt = tradeR===null ? "" :
         tradeR>0 ? ` <span class="win">+${tradeR}R</span>` :
         tradeR<0 ? ` <span class="loss">${tradeR}R</span>` : " (flat)";
       $("verdict").innerHTML =
         (correct ? `<span class="win">Correct</span>` : `<span class="loss">Missed</span> — answer: <b>${truthLabel}</b>`) +
-        rTxt + `. ` + CUR.explain(tradeR) +
+        rTxt + `. ` + explanation +
         (correct && SES.combo>=2 ? ` <span class="xp">Combo x${SES.combo}!</span>` : "") +
         // Mark the milestone moments — earned, every 5 in a row
         (correct && SES.combo>=5 && SES.combo%5===0
@@ -2164,10 +2207,13 @@
       }
       ST.sessions++;
       if(!Array.isArray(ST.history)) ST.history = [];
+      const recommendation = recommendLesson(ST, SES.results);
       ST.history.push({id:SES.id, date:new Date().toISOString(), focus:FOCUS, correct:SES.correct,
         rounds:ROUNDS_PER_SESSION, r:SES.rTotal, grade, minutes:mins,
         xp:SES.xpGained, combo:SES.bestCombo,
-        scored:SES.results.filter(r=>r.r !== null).length, scoringVersion:2});
+        scored:SES.results.filter(r=>r.r !== null).length, scoringVersion:2, recommendation,
+        review: SES.results.flatMap((result,index)=>result.review
+          ? [{round:index+1,drill:result.drill,correct:result.correct,r:result.r,...result.review}] : [])});
       ST.bestCombo = Math.max(ST.bestCombo, SES.bestCombo);
       delete ST.draft;
       paintMeters();
@@ -2179,8 +2225,10 @@
       $("gCombo").textContent = "x" + SES.bestCombo;
       $("gXP").textContent = "+" + SES.xpGained;
       $("gNote").textContent = `🔥 Day streak: ${ST.dayStreak} · Sessions completed: ${ST.sessions}.`;
+      $("lifetimeAccuracy").textContent = `Lifetime drill accuracy · ${Math.round(100*ST.correct/ST.rounds)}% (${ST.correct}/${ST.rounds} recorded decisions)`;
       $("sessionSaveStatus").textContent = "Saving your session…";
       $("viewPerformance").hidden = true;
+      $("continueLearning").disabled = true;
       $("copyLog").hidden = inArena;
       $("again").disabled = true;
       const guide = $("practiceGuideMessage");
@@ -2205,29 +2253,18 @@
         $("kingdom").style.display = "none";
       }
 
-      // Coach read — rule-based, strictly from logged reps
-      const tips = [];
-      const skillsWithData = Object.entries(ST.skills).filter(([,s]) => s.rounds >= 5);
-      if(skillsWithData.length){
-        const weakest = skillsWithData
-          .map(([name,s]) => ({name, acc: 100*s.correct/s.rounds}))
-          .sort((a,b) => a.acc - b.acc)[0];
-        if(weakest.acc < 75)
-          tips.push(`Weakest skill: <b>${weakest.name}</b> (${Math.round(weakest.acc)}% over ${ST.skills[weakest.name].rounds} reps) — run focused sessions on that chip.`);
+      const scored = SES.results.filter(result => result.r !== null);
+      if(scored.length){
+        const losses = scored.filter(result => result.r < 0);
+        const correctLosses = losses.filter(result => result.correct).length;
+        guide.textContent += ` ${scored.length} setups had a scored R outcome. ${losses.length} finished negative, including ${correctLosses} with the expected decision.`;
       }
-      const lifeRounds = Object.values(ST.skills).reduce((t,s)=>t+s.rounds,0);
-      const lifeCorrect = Object.values(ST.skills).reduce((t,s)=>t+s.correct,0);
-      const lifeR = Object.values(ST.skills).reduce((t,s)=>t+s.rSum,0);
-      const lifeRCount = Object.values(ST.skills).reduce((t,s)=>t+s.rCount,0);
-      if(lifeRounds >= 10 && lifeRCount >= 3 && (100*lifeCorrect/lifeRounds) >= 70 && lifeR < 0)
-        tips.push(`High accuracy (${Math.round(100*lifeCorrect/lifeRounds)}%) but negative lifetime R (${lifeR.toFixed(1)}) — that's a <b>trade management leak</b>, not a reading problem. Bank targets, respect stops.`);
-      const thin = FOCI.slice(1).filter(f => !ST.skills[f] || ST.skills[f].rounds < 5);
-      if(thin.length === FOCI.length-1)
-        tips.push(`Early data: under 5 reps on every skill — the coach sharpens as your reps stack.`);
-      else if(thin.length)
-        tips.push(`Not enough data yet on: ${thin.join(", ")} (under 5 reps each).`);
-      $("coach").style.display = tips.length ? "block" : "none";
-      $("coachList").innerHTML = tips.slice(0,3).map(t=>`<li>${t}</li>`).join("");
+      $("recommendedTitle").textContent = lessonTitles[recommendation.chapter];
+      $("recommendedSkill").textContent = (recommendation.market === "bitcoin" ? "Bitcoin" : "Gold") +
+        " · " + (recommendation.drill ?? reinforcementDrills[recommendation.chapter]);
+      $("recommendedReason").textContent = recommendationReason(recommendation);
+      const learningPage = lessonRoute(recommendation.market, recommendation.chapter, recommendation.drill);
+      $("continueLearning").onclick = () => inArena ? connection.exit(learningPage) : location.assign("./arena.html#" + learningPage);
 
       const focusUsed = FOCUS==="All Drills" ? Object.keys(SES.focusCounts).join(", ") : FOCUS;
       $("logBox").value =
@@ -2242,23 +2279,37 @@ Key Lesson: (one line — what do you repeat / stop?)
 Stats: ${SES.correct}/${ROUNDS_PER_SESSION} correct · Total R ${SES.rTotal>0?"+":""}${SES.rTotal.toFixed(1)} · Best combo x${SES.bestCombo} · +${SES.xpGained} XP · Day streak ${ST.dayStreak}`;
 
       $("summary").classList.add("open");
+      $("summary").focus();
       if(grade==="A") burst(90);
       let saved = false;
       try { saved = Boolean(await saveState(ST)); }
       catch { /* Results remain available to copy if storage fails. */ }
       if(SES!==completed) return;
       $("again").disabled = false;
+      $("continueLearning").disabled = false;
       $("sessionSaveStatus").textContent = saved
         ? connection.guest ? "Added to Performance for this guest session." : inArena ? "Session saved to Performance." : "Session saved to your history."
         : "This session could not be saved. Copy the results to keep a record.";
       $("copyLog").hidden = inArena && saved;
-      if(inArena && saved){
+      if(saved){
         $("viewPerformance").hidden = false;
-        $("viewPerformance").onclick = () => connection.exit("performance/" + encodeURIComponent(completed.id));
+        $("viewPerformance").href = "./arena.html#performance/" + encodeURIComponent(completed.id);
+        $("viewPerformance").onclick = event => {
+          if(!inArena || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          event.preventDefault();
+          connection.exit("performance/" + encodeURIComponent(completed.id));
+        };
       }
     }
 
-    $("again").onclick = newSession;
+    $("again").onclick = () => {
+      if (pendingFocus) {
+        FOCUS = pendingFocus;
+        pendingFocus = undefined;
+        paintFocus();
+      }
+      newSession();
+    };
     $("copyLog").onclick = async () => {
       const box = $("logBox");
       box.style.display = "block";
@@ -2293,6 +2344,7 @@ Stats: ${SES.correct}/${ROUNDS_PER_SESSION} correct · Total R ${SES.rTotal>0?"+
         c.onclick = () => {
           if(answering || (FOCUS === f && !SES.completed)) return;
           if(ST.draft?.session.results.length && !confirm("Start a new drill session? Your recorded reps stay, but this draft will be replaced.")) return;
+          pendingFocus = undefined;
           FOCUS = f;
           paintFocus();
           newSession();
@@ -2583,7 +2635,7 @@ Stats: ${SES.correct}/${ROUNDS_PER_SESSION} correct · Total R ${SES.rTotal>0?"+
       function el(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;}
       function action(text,fn,primary=false){const b=el('button',text,primary?'homePrimary':'chip');b.type='button';b.onclick=fn;return b;}
       function iconAction(icon,label,fn){const b=action(icon,fn);b.className='chip homeIcon';b.title=label;b.setAttribute('aria-label',label);return b;}
-      function showHome(){if(typeof embedded !== 'undefined' && embedded === 'academy'){academyHome();return;}activeProfile().onboarded=true;saveState(ST);arena.hidden=true;back.hidden=true;home.hidden=false;openProfMenu(false);render();window.scrollTo(0,0);}
+      function showHome(){if(typeof embedded !== 'undefined' && embedded === 'academy'){reinforcing=false;academyHome();return;}activeProfile().onboarded=true;saveState(ST);arena.hidden=true;back.hidden=true;home.hidden=false;openProfMenu(false);render();window.scrollTo(0,0);}
       function train(){
         if(typeof embedded !== 'undefined' && embedded === 'academy'){ connection.exit('practice'); return; }
         home.hidden=true;arena.hidden=false;back.hidden=typeof embedded !== 'undefined' && Boolean(embedded);
@@ -2594,8 +2646,24 @@ Stats: ${SES.correct}/${ROUNDS_PER_SESSION} correct · Total R ${SES.rTotal>0?"+
         gold:{name:'Gold',symbol:'XAU/USD',instrument:'XAU/USD · Gold / US dollar',description:'Explore a market shaped by global demand, economic news and changing expectations.',intro:'Gold is a physical asset. XAU/USD identifies gold priced in US dollars. Gold futures are different instruments with symbols such as GC and MGC; this lesson is a synthetic XAU/USD price study, not a futures contract simulation.',base:2400,unit:2},
         bitcoin:{name:'Bitcoin',symbol:'BTC/USD',instrument:'BTC/USD · Bitcoin / US dollar',description:'Start with Bitcoin. Learn how price moves, how trends form and when to wait.',intro:'Bitcoin is a digital asset traded on exchanges. BTC/USD identifies Bitcoin priced in US dollars. Prices can differ between venues, and movement can be sharp. Your first task is observation.',base:60000,unit:100}
       };
-      const PATH=['Meet the market','Read the trend','Understand pullbacks','Define risk','Practice entries','Manage exits','Review a session'];
-      const dailyMode=()=>typeof embedded!=='undefined' && embedded==='academy';
+      const PATH=lessonTitles;
+      let reinforcing = connection.reinforce === true;
+      const dailyMode=()=>embedded==='academy' && !reinforcing;
+      function reinforcementAction(chapter) {
+        const focus = lessonChapter(connection.focus) === chapter ? connection.focus : reinforcementDrills[chapter];
+        return action('Reinforce in Free Practice →', async event => {
+          const button = event.currentTarget;
+          button.disabled = true;
+          let saved = false;
+          try { saved = Boolean(await saveState(ST)); } catch { /* The button can retry the save. */ }
+          if(saved) connection.exit('practice/focus/' + encodeURIComponent(focus));
+          else {
+            $("trainingStatus").textContent = "Lesson progress could not be saved. Try again to continue.";
+            $("trainingStatus").hidden = false;
+            button.disabled = false;
+          }
+        }, true);
+      }
       const todayReport=()=>ST.learning?.daily?.find(report=>report.day===academyDay());
       function dailyReport(report){
         const growth=academyGrowth(ST.learning);
@@ -2606,12 +2674,15 @@ Stats: ${SES.correct}/${ROUNDS_PER_SESSION} correct · Total R ${SES.rTotal>0?"+
           ? 'You finished your first logged Academy session. I saw you work through all '+total+' questions.'
           : 'You finished today’s Academy session. Let’s carry what you learned into the next chart.');
         const {guide,bubble}=academyGuide(message);
+        const journey=journeyState();
+        const graduate=journey.completed[report.market] && journey.skills[report.market]?.length===6;
         bubble.append(el('h2','Today’s Academy report'),
           el('p',MARKETS[report.market].name+' · '+PATH[report.chapter]),
           el('p',total+' questions completed · '+report.independent+' of '+total+' first answers correct without a hint'),
           el('p','Training level: '+growth.level+' · '+growth.days+' Academy '+(growth.days===1?'day':'days')+' logged'),
-          el('p','Reinforce today’s lesson with '+reinforcementDrills[report.chapter]+'. Come back tomorrow for your next Academy lesson. Free Practice is open whenever you want another rep.'),
+          el('p',graduate?'Track complete. Explore a chart, revisit a lesson or reflect on a decision.':'Reinforce today’s lesson with '+reinforcementDrills[report.chapter]+'. Come back tomorrow for your next Academy lesson. Free Practice is open whenever you want another rep.'),
           action('Reinforce in Free Practice →',()=>connection.exit('practice/daily'),true));
+        if(graduate && !connection.guest) bubble.append(action('Graduate Development →',()=>connection.exit('academy'),true));
         bubble.append(action('Continue in Academy · 2 bonus questions',()=>{
           const attempts=ST.learning.evidence[report.market]?.[report.chapter]?.attempts??total;
           showApplications(report.market,report.chapter,Math.max(0,attempts-total),()=>dailyReport(report),true);
@@ -2979,7 +3050,19 @@ Stats: ${SES.correct}/${ROUNDS_PER_SESSION} correct · Total R ${SES.rTotal>0?"+
             finished:round<reads.length-1?'Next chart →':dailyMode()?'Next question →':'Complete mission →',onMiss:()=>misses++});
           home.append(checkpointLayout(skillChart(m,0,round),guide));
         }
-        function complete(){const j=journeyState();if(!j.completed)j.completed={};if(!j.completed[key])j.completed[key]={date:new Date().toISOString(),version:1};j.market=key;if(dailyMode()){finishDaily(key,0,baseline);return;}saveState(ST);frame();home.append(el('h1','Your first market read is complete.'),el('p',`You explored ${m.name} and identified three market states.${misses?' You used feedback to work through the charts.':' You identified all three on your first attempt.'} This guided lesson is separate from your scored Arena sessions.`),action('Continue: Read the trend →',()=>skillMission(key,1),true),action('Return to my journey →',showHome),action('Try Free Practice →',train));}
+        function complete(){
+          const j=journeyState();
+          j.completed[key] ??= {date:new Date().toISOString(),version:1};
+          j.market=key;
+          if(dailyMode()){finishDaily(key,0,baseline);return;}
+          saveState(ST);
+          frame();
+          home.append(el('h1','Your first market read is complete.'),
+            el('p',`You explored ${m.name} and identified three market states.${misses?' You used feedback to work through the charts.':' You identified all three on your first attempt.'} This guided lesson is separate from your scored Arena sessions.`));
+          if(reinforcing) home.append(reinforcementAction(0));
+          home.append(action('Continue: Read the trend →',()=>skillMission(key,1),!reinforcing),action('Return to my journey →',showHome));
+          if(!reinforcing) home.append(action('Try Free Practice →',train));
+        }
         intro();
       }
       function skillChart(m,chapter,round,variant=0){
@@ -3153,7 +3236,23 @@ Stats: ${SES.correct}/${ROUNDS_PER_SESSION} correct · Total R ${SES.rTotal>0?"+
           card.append(checkpointLayout(skillChart(m,chapter,scenario,variant),guide,setupHelp(chapter,scenario)));
           home.append(card);
         }
-        function finish(){const j=journeyState();if(!j.skills)j.skills={};if(!Array.isArray(j.skills[key]))j.skills[key]=[];if(!j.skills[key].includes(chapter)){j.skills[key].push(chapter);j.skillDates??={};j.skillDates[key]??={};j.skillDates[key][chapter]=new Date().toISOString();}if(dailyMode()){finishDaily(key,chapter,baseline);return;}saveState(ST);frame();home.append(el('p','Skill complete. Keep exploring while the ideas are fresh, or return whenever you are ready. Guided completion stays separate from scored Arena results.'));if(chapter<PATH.length-1)home.append(action(`Continue: ${PATH[chapter+1]} →`,()=>skillMission(key,chapter+1),true));else home.append(action('Continue in Free Practice →',train,true),action('Explore another market →',chooseMarket));home.append(action('Return to my journey →',showHome));}
+        function finish(){
+          const j=journeyState();
+          j.skills[key] ??= [];
+          if(!j.skills[key].includes(chapter)){
+            j.skills[key].push(chapter);
+            j.skillDates[key] ??= {};
+            j.skillDates[key][chapter]=new Date().toISOString();
+          }
+          if(dailyMode()){finishDaily(key,chapter,baseline);return;}
+          saveState(ST);
+          frame();
+          home.append(el('p','Skill complete. Guided completion stays separate from scored Arena results.'));
+          if(reinforcing) home.append(reinforcementAction(chapter));
+          if(chapter<PATH.length-1) home.append(action(`Continue: ${PATH[chapter+1]} →`,()=>skillMission(key,chapter+1),!reinforcing));
+          else if(!reinforcing) home.append(action('Continue in Free Practice →',train,true),action('Explore another market →',chooseMarket));
+          home.append(action('Return to my journey →',showHome));
+        }
         draw();
       }
       function profiles(){
