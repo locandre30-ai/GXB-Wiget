@@ -7,7 +7,7 @@ export function search(lessons){
  function show(){
   list.replaceChildren()
   for(const row of [
-   ['Trade planning · Risk calculator & position sizing','#journal/new','plan trade risk calculations size stop loss reward'],
+   ['Trade planning · Risk calculator & position sizing','#journal/new','trade planning plan a trade calculate risk calculations size stop loss reward how much to buy'],
    ['Trading Journal','#journal','log diary trades'],
    ['Encrypted backups','#journal/backups','backup restore recovery verify export'],
    ['Portfolio Lab','#portfolio','paper account funds deposits'],
@@ -37,7 +37,7 @@ export function search(lessons){
 export function pulse(id,symbols){
  const panel=document.createElement('section')
  panel.className='panel stack pulse'
- panel.innerHTML='<h2>Market Pulse</h2><select aria-label="Instrument"></select><select aria-label="Chart range"></select><button>Load TradingView chart</button><div></div><small>Quotes unavailable until loaded. Historical chart · check provider time and market status. Delay unknown unless marked.</small><input type="number" aria-label="Price target" placeholder="Price target"><textarea aria-label="Market notes" placeholder="Market notes"></textarea><button>Save on this browser</button><small></small>'
+ panel.innerHTML='<h2>Market Pulse</h2><select aria-label="Instrument"></select><select aria-label="Chart range"></select><button>Load TradingView chart</button><div></div><small>Blank chart or spinner? Quote unavailable. Open TradingView for the market clock and session. Historical range · treat quotes as delayed unless marked real-time.</small><input type="number" aria-label="Price target" placeholder="Price target"><textarea aria-label="Market notes" placeholder="Market notes"></textarea><button>Save on this browser</button><small></small>'
  const [,ticker,range,load,slot,,target,notes,save,status]=panel.children
  for(const s of new Set(['OANDA:XAUUSD','OANDA:XAGUSD','SP:SPX','NASDAQ:NDX','DJ:DJI','COINBASE:BTCUSD','COINBASE:ETHUSD','NASDAQ:AAPL',...symbols]))ticker.add(new Option(s,s))
  for(const r of ['1D','1M','3M','12M','60M'])range.add(new Option(r,r))
@@ -47,11 +47,18 @@ export function pulse(id,symbols){
   frame.title='TradingView '+ticker.value
   frame.setAttribute('sandbox','allow-scripts allow-popups')
   const config={symbol:ticker.value,width:'100%',height:240,dateRange:range.value,colorTheme:'dark',locale:'en'}
-  frame.srcdoc='<style>body{margin:0}</style><div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div><a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView</a><script src="https://s3.tradingview.com/external-embedding/embed-widget-mini-symbol-overview.js">'+JSON.stringify(config).replaceAll('<','&lt;')+'</script></div>'
+  frame.srcdoc='<style>body{margin:0;background:#101a2a}a{color:#e5bc64}</style><div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div><a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView</a><script src="https://s3.tradingview.com/external-embedding/embed-widget-mini-symbol-overview.js">'+JSON.stringify(config).replaceAll('<','&lt;')+'</script></div>'
   slot.replaceChildren(frame)
  }
  range.onchange=()=>{if(slot.children.length)load.click()}
+ const external=document.createElement('a')
+ external.target='_blank'
+ external.rel='noopener noreferrer'
+ external.className='button'
+ slot.after(external)
  ticker.onchange=()=>{
+  external.href='https://www.tradingview.com/chart/?symbol='+encodeURIComponent(ticker.value)
+  external.textContent='Open '+ticker.value+' on TradingView'
   slot.replaceChildren();target.value=notes.value=status.textContent=''
   try{[target.value,notes.value]=JSON.parse(localStorage.getItem(key()))||['','']}catch{status.textContent='Notes unavailable'}
  }

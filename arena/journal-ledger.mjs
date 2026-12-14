@@ -1,6 +1,6 @@
-import {specification} from './journal-instruments.mjs?v=arena-14-r1'
-import {effective} from './journal-events.mjs?v=arena-14-r1'
-export {journalStore} from './journal-storage.mjs?v=arena-14-r1'
+import {specification} from './journal-instruments.mjs?v=arena-14-r2'
+import {effective} from './journal-events.mjs?v=arena-14-r2'
+export {journalStore} from './journal-storage.mjs?v=arena-14-r2'
 // Eight decimal input places. Carry products at full precision until display.
 const scale = 100000000n
 function decimal(s) {

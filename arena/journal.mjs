@@ -1,12 +1,13 @@
-import {ledger,format,quantity,bucket,journalStore} from './journal-ledger.mjs?v=arena-14-r1'
-import {lessonTitles,lessonRoute} from './practice-learning.mjs?v=arena-14-r1'
+import {ledger,format,quantity,bucket,journalStore} from './journal-ledger.mjs?v=arena-14-r2'
+import {lessonTitles,lessonRoute} from './practice-learning.mjs?v=arena-14-r2'
 const activities=['Day trade','Swing trade','Long-term investment','Simulation / practice']
 const environments=['Paper','Live','Evaluation','Funded']
-import {assets,specification} from './journal-instruments.mjs?v=arena-14-r1'
-import {effective} from './journal-events.mjs?v=arena-14-r1'
-import {corrections} from './journal-corrections.mjs?v=arena-14-r1'
-import {recovery} from './journal-recovery.mjs?v=arena-14-r1'
+import {assets,specification} from './journal-instruments.mjs?v=arena-14-r2'
+import {effective} from './journal-events.mjs?v=arena-14-r2'
+import {corrections} from './journal-corrections.mjs?v=arena-14-r2'
+import {recovery} from './journal-recovery.mjs?v=arena-14-r2'
 const tags='Early entry|Early exit|Overtrading|Revenge trading|FOMO|Hesitation|Correct read|Good hold|Disciplined loss|Rule violation'.split('|')
+import {accountTotals} from './portfolio.mjs?v=arena-14-r2'
 const stages=['Draft','Planned','Cancelled','Invalidated']
 const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
 const link=(label,path,style='button')=>`<a class="${style}" href="#${path}">${esc(label)}</a>`
@@ -69,6 +70,10 @@ export async function journal(root,profile,tracks,mode,profileName,portfolio={})
         ${!graduate?`<div class="ja">${go('Plan trade · risk & position sizing','new')}${go('Encrypted backups','backups')}</div>
         <small>Browser storage · Last verified Journal backup · ${store.lastBackup?new Date(store.lastBackup.at).toLocaleString():'None yet'}</small>
         <h3>Trading performance</h3><div class="jm">${totals(trades)}</div>
+        ${Object.entries(portfolio).filter(([,a])=>a).map(([m,a])=>{
+          const totals=accountTotals(a)
+          return `<p>${link('Paper · '+m,'portfolio','')} · Realized USD ${totals.realized.toFixed(2)} · Deposits USD ${totals.deposits.toFixed(2)}</p>`
+        }).join('')}
         <h3>Investment portfolio</h3>${open.filter(t=>t.activity===activities[2]).map(t=>go(t.symbol+' · '+bucket(t),'edit/'+t.id)).join(' ')||'No open investments logged'}
         <details><summary>Available capital · Wallet connection pending</summary>
         <p>Income and expenses · Pending</p><p>Financial obligations · Pending</p><p>Capital allocation · Pending</p></details>

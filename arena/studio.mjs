@@ -1,6 +1,6 @@
-import { accountTotals, portfolioReplay } from './portfolio.mjs?v=arena-14-r1';
-import { CURRENT_WEEK_VERSION, practiceDay, practiceWeek, revealPracticeOpening, WEEK_GOAL } from './studio-week.mjs?v=arena-14-r1';
-import { createReplay, datasetId, displayIntervals, parseReplayFile } from './replay.mjs?v=arena-14-r1';
+import { accountTotals, portfolioReplay } from './portfolio.mjs?v=arena-14-r2';
+import { CURRENT_WEEK_VERSION, practiceDay, practiceWeek, revealPracticeOpening, WEEK_GOAL } from './studio-week.mjs?v=arena-14-r2';
+import { createReplay, datasetId, displayIntervals, parseReplayFile } from './replay.mjs?v=arena-14-r2';
 
 const MAX_BYTES = 20 * 1024 * 1024;
 const CHART_HISTORY = 240;

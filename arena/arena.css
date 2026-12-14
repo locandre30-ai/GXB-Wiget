@@ -374,4 +374,4 @@ a.academy-track-card:hover, .academy-directory-card:hover { border-color: var(--
 @media(max-width:540px){.top{gap:5px;flex-wrap:wrap}.top .brand-wordmark{display:none}}
 .studio-paper form[hidden]{display:none}
 .fund-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.portfolio-grid form[hidden]{display:none}
-.dashboard-rail .pulse{grid-column:1/-1;min-width:0}
+.pulse textarea{background:#14233a;color:white;padding:10px;border:1px solid var(--border);border-radius:8px}.pulse a{overflow-wrap:anywhere}.dashboard-rail .pulse{grid-column:1/-1;min-width:0}

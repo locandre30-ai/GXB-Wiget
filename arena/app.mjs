@@ -1,18 +1,18 @@
-import { storageLock } from './storage-lock.mjs?v=arena-14-r1';
-import { renderPortfolioLab } from './portfolio-lab.mjs?v=arena-14-r1';
-import { savePortfolioWeek } from './portfolio.mjs?v=arena-14-r1';
-import { academyDirectory, ambientReflection, renderStudySection, STUDY_SECTIONS } from './academy-library.mjs?v=arena-14-r1';
-import { recordActivity } from './activity.mjs?v=arena-14-r1';
-import { GUIDE_NAME, academyDay, academyGrowth, marketObservation, recordPaperDecision, reinforcementDrills } from './learning.mjs?v=arena-14-r1';
-import { setupNavigation } from './navigation.mjs?v=arena-14-r1';
-import { marketBrief, watchlist } from './market-watch.mjs?v=arena-14-r1';
-import { clearStudio, renderStudio } from './studio.mjs?v=arena-14-r1';
-import { DRILLS, exportBook, importBook, newProfile, openStore, PALETTES } from './store.mjs?v=arena-14-r1';
-import { lessonTitles as lessons, lessonChapter, lessonRoute, practiceMarket, recommendationReason } from './practice-learning.mjs?v=arena-14-r1';
-import { LocalIdentity } from './identity.mjs?v=arena-14-r1';
+import { storageLock } from './storage-lock.mjs?v=arena-14-r2';
+import { renderPortfolioLab } from './portfolio-lab.mjs?v=arena-14-r2';
+import { savePortfolioWeek } from './portfolio.mjs?v=arena-14-r2';
+import { academyDirectory, ambientReflection, renderStudySection, STUDY_SECTIONS } from './academy-library.mjs?v=arena-14-r2';
+import { recordActivity } from './activity.mjs?v=arena-14-r2';
+import { GUIDE_NAME, academyDay, academyGrowth, marketObservation, recordPaperDecision, reinforcementDrills } from './learning.mjs?v=arena-14-r2';
+import { setupNavigation } from './navigation.mjs?v=arena-14-r2';
+import { marketBrief, watchlist } from './market-watch.mjs?v=arena-14-r2';
+import { clearStudio, renderStudio } from './studio.mjs?v=arena-14-r2';
+import { DRILLS, exportBook, importBook, newProfile, openStore, PALETTES } from './store.mjs?v=arena-14-r2';
+import { lessonTitles as lessons, lessonChapter, lessonRoute, practiceMarket, recommendationReason } from './practice-learning.mjs?v=arena-14-r2';
+import { LocalIdentity } from './identity.mjs?v=arena-14-r2';
 
-import { journal } from './journal.mjs?v=arena-14-r1';
-import {search,pulse} from './founder.mjs?v=arena-14-r1'
+import { journal } from './journal.mjs?v=arena-14-r2';
+import {search,pulse} from './founder.mjs?v=arena-14-r2'
 search(()=>['gold','bitcoin'].flatMap(m=>lessons.map((l,i)=>[marketNames[m]+' · '+l, '#'+lessonRoute(m,i),'academy lessons'])))
 const workspace = document.querySelector('#workspace');
 function mountJournal(mode, parent) {
@@ -244,7 +244,7 @@ function renderSettings() {
     workspace.append(prefs);
   }
   const backup = node('section', undefined, 'panel stack');
-  backup.append(node('h2', 'Backup and restore'), node('p', 'Export all saved profiles, preferences and training. Backups contain local profile names.'));
+  backup.append(node('h2', 'Backup and restore'),link('Encrypted Journal backups', '#journal/backups'), node('p', 'Export profiles, course progress and paper accounts separately. This file is unencrypted. Market notes and review intervals stay on this device.'));
   if (!guest) backup.append(action('Export backup', () => download()));
   const form = node('form', undefined, 'stack');
   const field = node('label', 'Arena JSON backup', 'field');
@@ -330,7 +330,7 @@ function renderTraining(view, market, lesson, focus, { reinforce = false, retry 
   if (reinforce) frame.dataset.reinforce = 'true';
   frame.retrySetup = retry;
   frame.title = view === 'academy' ? 'Academy lesson workspace' : 'Free Practice training';
-  frame.src = './practice.html?v=arena-14-r1&view=' + view;
+  frame.src = './practice.html?v=arena-14-r2&view=' + view;
   workspace.append(frame);
 }
 
@@ -743,7 +743,7 @@ function renderLearningActivity() {
   paint();
 }
 
-import {adaptive} from './adaptive.mjs?v=arena-14-r1'
+import {adaptive} from './adaptive.mjs?v=arena-14-r2'
 function renderAcademy() {
   const state = activeProfile().state;
   const [, page, target, mode, skill] = location.hash.split('/');

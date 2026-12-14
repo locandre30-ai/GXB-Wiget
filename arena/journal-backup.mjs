@@ -1,5 +1,5 @@
-import {ledger} from './journal-ledger.mjs?v=arena-14-r1'
-import {assets} from './journal-instruments.mjs?v=arena-14-r1'
+import {ledger} from './journal-ledger.mjs?v=arena-14-r2'
+import {assets} from './journal-instruments.mjs?v=arena-14-r2'
 
 const encoder=new TextEncoder()
 const header=encoder.encode('GXBJ11')
