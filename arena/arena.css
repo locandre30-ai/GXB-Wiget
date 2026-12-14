@@ -342,7 +342,7 @@ a.academy-track-card:hover, .academy-directory-card:hover { border-color: var(--
   .nav-editing-mode .nav-step { min-height: 44px; min-width: 44px; }
   .dashboard { gap: 9px; }
   .dashboard-main { display: contents; }
-  .dashboard .welcome { order: 1; margin: 6px 0 0; }
+  .dashboard .welcome { order: -1; margin: 6px 0 0; }
   .dashboard-rail { order: 2; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px; }
   .dashboard-rail .dashboard-disclosure[open] { grid-column: 1/-1; }
   .dashboard-markets { order: 3; }
@@ -372,3 +372,4 @@ a.academy-track-card:hover, .academy-directory-card:hover { border-color: var(--
 .finder a:focus{outline:2px solid var(--gold)}
 .pulse iframe{height:270px;border:none}
 @media(max-width:540px){.top{gap:5px;flex-wrap:wrap}.top .brand-wordmark{display:none}}
+.fund-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.portfolio-grid form[hidden]{display:none}

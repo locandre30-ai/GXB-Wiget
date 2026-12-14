@@ -198,14 +198,21 @@ function paperPanel(commit, wait, getState, pause) {
     const price = value => state.metadata.practiceWeek ? value.toFixed(2) : String(Number(value.toPrecision(10)));
     inputs.stop.value = price(close - sign * distance);
     inputs.target.value = price(close + sign * 2 * distance);
-    submit.focus();
+    estimate();submit.focus();
   }
   buy.onclick = () => prepare('long');
   sell.onclick = () => prepare('short');
   hold.onclick = wait;
   const submit = element('button', 'Queue paper entry');
   submit.type = 'submit';
-  form.append(quick, fields, submit, element('small', 'Paper entries fill at the next revealed open.'), advanced);
+  const risk=element('small')
+  function estimate(){
+    const state=getState()
+    const loss=Math.abs(state.latest.close-inputs.stop.valueAsNumber)*inputs.quantity.valueAsNumber+2*inputs.fee.valueAsNumber
+    risk.textContent=state.metadata.practiceWeek&&Number.isFinite(loss)?'Estimated paper risk at last close · $'+loss.toFixed(2)+' including fees. Gaps and slippage may increase loss.':'Automatic risk estimate requires a practice instrument and stop.'
+  }
+  form.oninput=estimate
+  form.append(quick, fields,risk, submit, element('small', 'Paper entries fill at the next revealed open.'), advanced);
   const cancel = element('button', 'Cancel pending order');
   cancel.type = 'button';
   const exit = element('button', 'Queue paper exit');
@@ -231,8 +238,9 @@ function paperPanel(commit, wait, getState, pause) {
   card.append(form, actions, status, summary, trades);
   return {
     card,
-    setLevel(key, price) { inputs[key].value = String(price); },
+    setLevel(key, price) { inputs[key].value = String(price);estimate(); },
     paint(paper, ended) {
+      estimate();
       submit.disabled = buy.disabled = sell.disabled = ended || Boolean(paper.pending || paper.position);
       hold.disabled = ended;
       cancel.hidden = !paper.pending;
@@ -280,7 +288,10 @@ function replayPanel(host, replay, observe, linked) {
     play.textContent = 'Play replay';
   }
   const controls = element('div', undefined, 'actions');
-  controls.append(field('Chart interval', display), next, play);
+  const speed=options([[1600,'0.5×'],[800,'1×'],[400,'2×'],[200,'4×']])
+  speed.value='800'
+  speed.onchange=()=>{if(timer){pause();play.click()}}
+  controls.append(play,field('Speed',speed),field('Chart interval', display), next);
   const day = element('button', 'Advance 24h');
   day.type = 'button';
   if (week) controls.append(day);
@@ -374,7 +385,7 @@ function replayPanel(host, replay, observe, linked) {
   const paint = () => {
     const state = replay.snapshot(CHART_HISTORY);
     const { open, high, low, close, volume } = state.latest;
-    info.textContent = 'Replay clock · ' + new Date(state.time).toISOString() + ' · ' + state.revealed + ' revealed';
+    info.textContent = 'Last '+formatPrice(state.latest.close)+' · Replay clock · ' + new Date(state.time).toISOString() + ' · ' + state.revealed + ' revealed';
     dataStats.textContent = 'Latest input candle · Open ' + formatPrice(open) + ' · High ' + formatPrice(high) +
       ' · Low ' + formatPrice(low) + ' · Close ' + formatPrice(close) + ' · Volume ' + formatPrice(volume) +
       ' · SMA (5 closed chart candles) ' + (state.sma5 === null ? '—' : formatPrice(state.sma5));
@@ -453,7 +464,7 @@ function replayPanel(host, replay, observe, linked) {
   day.onclick = () => { pause(); advance(24); };
   play.onclick = () => {
     if (timer) pause();
-    else { timer = setInterval(() => advance(), 420); play.textContent = 'Pause replay'; }
+    else { timer = setInterval(() => advance(), Number(speed.value)); play.textContent = 'Pause replay'; }
   };
   display.onchange = async () => {
     if (saving || blocked) { display.value = replay.snapshot().minutes; return; }
@@ -471,9 +482,12 @@ function replayPanel(host, replay, observe, linked) {
   const chartArea = element('section', undefined, 'studio-chart-area');
   scaleBar.setAttribute('role', 'group');
   scaleBar.setAttribute('aria-label', 'Chart scale');
-  chartArea.append(orderTools, plot, scaleBar, stats, details, feedback);
+  const more=element('details')
+  more.append(element('summary','Navigation and manual replay'),next,day,scaleBar)
+  if(!week)day.hidden=true
+  chartArea.append(plot,controls,more,orderTools,stats,details,feedback);
   dashboard.append(chartArea, paper.card);
-  panel.append(dashboard);
+  panel.insertBefore(dashboard,info.nextSibling);
   host.replaceChildren(panel);
   const size = () => Math.max(240, Math.min(820, Math.floor(plot.clientWidth)));
   chartWidth = size();
@@ -484,6 +498,8 @@ function replayPanel(host, replay, observe, linked) {
     if (width !== chartWidth) { chartWidth = width; paint(); }
   });
   observer.observe(plot);
+  if(linked && !snapshot.paper.position && !snapshot.paper.pending && location.hash.endsWith('/linked'))play.click()
+  panel.addEventListener('focusin',e=>{if(paper.card.contains(e.target))pause()})
 }
 
 export function renderStudio(workspace, preferredMarket, owner, observe, portfolio) {
@@ -525,7 +541,7 @@ export function renderStudio(workspace, preferredMarket, owner, observe, portfol
     linkedButton.disabled = true;
     try {
       const active = account.run && !account.run.complete;
-      const run = active ? account.run : { id: crypto.randomUUID(), funding: Math.max(0, accountTotals(account).cash), complete: false, scenarioVersion: CURRENT_WEEK_VERSION };
+      const run = active ? account.run : { id: 's14-'+crypto.randomUUID(), funding: Math.max(0, accountTotals(account).cash), complete: false, scenarioVersion: CURRENT_WEEK_VERSION };
       if (!active && run.funding <= 0) throw new Error('Add paper funds in Portfolio Lab before starting a new week.');
       const replay = await portfolioReplay(market, run);
       if (!weekCard.isConnected) return;
@@ -536,9 +552,10 @@ export function renderStudio(workspace, preferredMarket, owner, observe, portfol
       const linked = { run, save: portfolio.save, refresh: paintAccountAction };
       current = { owner, replay, linked };
       replayPanel(output, replay, observe, linked);
+      output.querySelector('.studio-plot')?.scrollIntoView({block:'center'})
       weekStatus.textContent = active ? 'Linked week resumed.' : 'Linked week ready.';
       paintAccountAction();
-      output.querySelector('h2')?.scrollIntoView({ block: 'nearest' });
+      
     } catch (error) { weekStatus.textContent = error.message; }
     finally { linkedButton.disabled = false; }
   };
@@ -610,7 +627,10 @@ export function renderStudio(workspace, preferredMarket, owner, observe, portfol
   const output = element('div', undefined, 'studio-output');
   if (current?.owner === owner && !current.linked) replayPanel(output, current.replay, observe);
   intro.append(form);
-  workspace.append(weekCard, output, intro);
+  const plan=element('a','Plan trade · Risk & position sizing','button')
+  plan.href='#journal/sim'
+  workspace.append(plan,output,weekCard,intro)
+  if(location.hash.endsWith('/linked')&&!linkedButton.hidden) linkedButton.click()
   form.onsubmit = async event => {
     event.preventDefault();
     load.disabled = true;

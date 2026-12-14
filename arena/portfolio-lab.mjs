@@ -27,6 +27,7 @@ export function renderPortfolioLab(workspace, getPortfolio, update) {
       card.replaceChildren(el('h2', name));
       const status = el('p');
       status.setAttribute('role', 'status');
+      const actions=el('div',undefined,'fund-actions');card.append(actions);
       if (account) {
         let paper = {};
         if (account.run) {
@@ -57,7 +58,7 @@ export function renderPortfolioLab(workspace, getPortfolio, update) {
         } else if (paper.pending) card.append(el('p', 'Pending ' + (paper.pending.side ?? paper.pending.type) + ' order'));
         else card.append(el('p', 'No open paper position.'));
         const active = account.run && !account.run.complete;
-        card.append(link(active ? 'Resume linked practice week' : 'Open Market Studio', '#studio/' + market));
+        actions.append(link(active ? 'Resume trading' : 'Start trading', '#studio/' + market+'/linked'));
         if (active) card.append(el('small', 'Finish this practice week to add paper funds or start another linked week.'));
         const history = el('details');
         history.append(el('summary', 'Activity ledger'), el('p', 'Starting paper balance · ' + money.format(account.starting)));
@@ -96,7 +97,22 @@ export function renderPortfolioLab(workspace, getPortfolio, update) {
           } catch (error) { status.textContent = error.message; }
           finally { submit.disabled = false; }
         };
-        card.append(form);
+        const presets=el('div',undefined,'actions')
+        for(const cash of [500,1000,5000,50000,500000,1000000]){
+          const button=el('button','$'+cash.toLocaleString('en-US'))
+          button.type='button'
+          button.onclick=()=>{amount.value=String(cash);amount.focus()}
+          presets.append(button)
+        }
+        form.prepend(presets)
+        amount.placeholder='Custom amount'
+        form.append(el('small','Deposits increase cash, never returns. Compare planned loss to available cash before entering.'))
+        if(account){
+          const add=el('button','Add funds','primary')
+          actions.prepend(add);form.hidden=true
+          add.onclick=()=>{form.hidden=!form.hidden;add.setAttribute('aria-expanded',String(!form.hidden))}
+          actions.after(form)
+        }else card.append(form);
       }
       card.append(status);
     }

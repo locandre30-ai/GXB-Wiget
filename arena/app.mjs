@@ -912,7 +912,6 @@ function render(focus = false) {
     const guide = workspaceGuide(report ? marketObservation[report.chapter] :
       'Use revealed candles to identify a setup. Define what would invalidate it before placing a paper order.',
       '#practice', 'Practice a chart decision');
-    workspace.append(guide.panel);
     const recordDecision = (profile, command, market) => {
       recordPaperDecision(profile.state, command);
       recordActivity(profile.state.learning, { type: 'studio', market, action: command.type === 'entry' ? command.side : command.type });

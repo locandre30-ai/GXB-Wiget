@@ -90,7 +90,7 @@ export function newPaperPortfolio(starting) {
 }
 
 export async function portfolioReplay(market, run) {
-  const { dataset, text } = practiceWeek(market, run.scenarioVersion);
+  const { dataset, text } = practiceWeek(market, run.scenarioVersion,run.id?.startsWith('s14-')?parseInt(run.id.slice(4,12),16):0);
   const id = await datasetId(text, dataset.metadata);
   const replay = createReplay(dataset, id, run.checkpoint, run.funding);
   return run.checkpoint ? replay : revealPracticeOpening(replay, run.scenarioVersion);
