@@ -1,5 +1,5 @@
-import {ledger,quantity,format} from './journal-ledger.mjs?v=journal-13-browser-r1'
-import {effective} from './journal-events.mjs?v=journal-13-browser-r1'
+import {ledger,quantity,format} from './journal-ledger.mjs?v=arena-14a'
+import {effective} from './journal-events.mjs?v=arena-14a'
 
 const describe=f=>[f.time,f.kind,f.qty+' @ '+f.price,'fee '+(f.fee||'unknown')].join(' · ')
 export function corrections(body,t,save,refresh){

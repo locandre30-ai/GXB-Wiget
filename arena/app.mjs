@@ -1,17 +1,19 @@
-import { storageLock } from './storage-lock.mjs?v=journal-13-browser-r1';
-import { renderPortfolioLab } from './portfolio-lab.mjs?v=journal-13-browser-r1';
-import { savePortfolioWeek } from './portfolio.mjs?v=journal-13-browser-r1';
-import { academyDirectory, ambientReflection, renderStudySection, STUDY_SECTIONS } from './academy-library.mjs?v=journal-13-browser-r1';
-import { recordActivity } from './activity.mjs?v=journal-13-browser-r1';
-import { GUIDE_NAME, academyDay, academyGrowth, marketObservation, recordPaperDecision, reinforcementDrills } from './learning.mjs?v=journal-13-browser-r1';
-import { setupNavigation } from './navigation.mjs?v=journal-13-browser-r1';
-import { marketBrief, watchlist } from './market-watch.mjs?v=journal-13-browser-r1';
-import { clearStudio, renderStudio } from './studio.mjs?v=journal-13-browser-r1';
-import { DRILLS, exportBook, importBook, newProfile, openStore, PALETTES } from './store.mjs?v=journal-13-browser-r1';
-import { lessonTitles as lessons, lessonChapter, lessonRoute, practiceMarket, recommendationReason } from './practice-learning.mjs?v=journal-13-browser-r1';
-import { LocalIdentity } from './identity.mjs?v=journal-13-browser-r1';
+import { storageLock } from './storage-lock.mjs?v=arena-14a';
+import { renderPortfolioLab } from './portfolio-lab.mjs?v=arena-14a';
+import { savePortfolioWeek } from './portfolio.mjs?v=arena-14a';
+import { academyDirectory, ambientReflection, renderStudySection, STUDY_SECTIONS } from './academy-library.mjs?v=arena-14a';
+import { recordActivity } from './activity.mjs?v=arena-14a';
+import { GUIDE_NAME, academyDay, academyGrowth, marketObservation, recordPaperDecision, reinforcementDrills } from './learning.mjs?v=arena-14a';
+import { setupNavigation } from './navigation.mjs?v=arena-14a';
+import { marketBrief, watchlist } from './market-watch.mjs?v=arena-14a';
+import { clearStudio, renderStudio } from './studio.mjs?v=arena-14a';
+import { DRILLS, exportBook, importBook, newProfile, openStore, PALETTES } from './store.mjs?v=arena-14a';
+import { lessonTitles as lessons, lessonChapter, lessonRoute, practiceMarket, recommendationReason } from './practice-learning.mjs?v=arena-14a';
+import { LocalIdentity } from './identity.mjs?v=arena-14a';
 
-import { journal } from './journal.mjs?v=journal-13-browser-r1';
+import { journal } from './journal.mjs?v=arena-14a';
+import {search,pulse} from './founder.mjs?v=arena-14a'
+search(()=>['gold','bitcoin'].flatMap(m=>lessons.map((l,i)=>[marketNames[m]+' · '+l, '#'+lessonRoute(m,i),'academy lessons'])))
 const workspace = document.querySelector('#workspace');
 function mountJournal(mode, parent) {
   if (guest && mode !== 'journal') return;
@@ -328,7 +330,7 @@ function renderTraining(view, market, lesson, focus, { reinforce = false, retry 
   if (reinforce) frame.dataset.reinforce = 'true';
   frame.retrySetup = retry;
   frame.title = view === 'academy' ? 'Academy lesson workspace' : 'Free Practice training';
-  frame.src = './practice.html?v=journal-13-browser-r1&view=' + view;
+  frame.src = './practice.html?v=arena-14a&view=' + view;
   workspace.append(frame);
 }
 
@@ -637,6 +639,15 @@ function renderHome() {
   columns.append(actions, recent(state));
   const training = node('div', undefined, 'dashboard-main');
   markets.classList.add('dashboard-markets');
+  heading.append(node('strong',[
+    'I give a good decision the time it needs.',
+    'I protect my capital by respecting my limits.',
+    'I check my numbers before I commit.',
+    'I can let an opportunity pass in peace.',
+    'I choose my risk before I enter.',
+    'My attention is capital. I spend it with intention.',
+    'I learn from each result without chasing the next.'
+  ][new Date().getDay()], 'intention'))
   training.append(heading);
   mountJournal('home', training);
   training.append(mobileDisclosure('Training metrics', metrics, 'dashboard-metrics'), markets, columns);
@@ -648,7 +659,7 @@ function renderHome() {
     tickers.textContent = tickerPreview(symbols);
     return true;
   });
-  rail.append(mobileDisclosure('Market Watchlist', watch, 'dashboard-watch'),
+  rail.append(pulse(guest?null:store.book.active,Object.values(profile.watch).flat()),mobileDisclosure('Market Watchlist', watch, 'dashboard-watch'),
     mobileDisclosure('Market Assistant', marketBrief(profile, title, () => activeProfile().watch[profile.market]), 'dashboard-assistant'));
   const dashboard = node('div', undefined, 'dashboard');
   dashboard.append(training, rail);

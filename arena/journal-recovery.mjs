@@ -1,4 +1,4 @@
-import {seal,unseal,validate,mergePlan} from './journal-backup.mjs?v=journal-13-browser-r1'
+import {seal,unseal,validate,mergePlan} from './journal-backup.mjs?v=arena-14a'
 
 const summary=data=>new Date(data.at).toLocaleString()+' · '+data.count+' records'
 export function recovery(root,store,profileName){

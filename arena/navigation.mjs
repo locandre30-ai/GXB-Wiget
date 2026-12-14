@@ -1,4 +1,4 @@
-import { cleanOrder, NAV_ORDER } from './workspace.mjs?v=journal-13-browser-r1';
+import { cleanOrder, NAV_ORDER } from './workspace.mjs?v=arena-14a';
 
 export function setupNavigation(nav, getOrder, save) {
   const anchors = NAV_ORDER.map(id => nav.querySelector('[href="#' + id + '"]'));

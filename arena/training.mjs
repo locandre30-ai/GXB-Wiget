@@ -1,6 +1,6 @@
-import { storageLock } from './storage-lock.mjs?v=journal-13-browser-r1';
-import { openStore } from './store.mjs?v=journal-13-browser-r1';
-export { cleanState } from './store.mjs?v=journal-13-browser-r1';
+import { storageLock } from './storage-lock.mjs?v=arena-14a';
+import { openStore } from './store.mjs?v=arena-14a';
+export { cleanState } from './store.mjs?v=arena-14a';
 
 function report(problem) {
   const status = document.querySelector('#trainingStatus');

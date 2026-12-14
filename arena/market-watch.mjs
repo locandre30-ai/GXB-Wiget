@@ -1,4 +1,4 @@
-import { watchSymbol } from './workspace.mjs?v=journal-13-browser-r1';
+import { watchSymbol } from './workspace.mjs?v=arena-14a';
 
 function element(tag, text, cls) {
   const node = document.createElement(tag);

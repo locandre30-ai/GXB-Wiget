@@ -1,11 +1,11 @@
-import {ledger,format,quantity,bucket,journalStore} from './journal-ledger.mjs?v=journal-13-browser-r1'
-import {lessonTitles,lessonRoute} from './practice-learning.mjs?v=journal-13-browser-r1'
+import {ledger,format,quantity,bucket,journalStore} from './journal-ledger.mjs?v=arena-14a'
+import {lessonTitles,lessonRoute} from './practice-learning.mjs?v=arena-14a'
 const activities=['Day trade','Swing trade','Long-term investment','Simulation / practice']
 const environments=['Paper','Live','Evaluation','Funded']
-import {assets,specification} from './journal-instruments.mjs?v=journal-13-browser-r1'
-import {effective} from './journal-events.mjs?v=journal-13-browser-r1'
-import {corrections} from './journal-corrections.mjs?v=journal-13-browser-r1'
-import {recovery} from './journal-recovery.mjs?v=journal-13-browser-r1'
+import {assets,specification} from './journal-instruments.mjs?v=arena-14a'
+import {effective} from './journal-events.mjs?v=arena-14a'
+import {corrections} from './journal-corrections.mjs?v=arena-14a'
+import {recovery} from './journal-recovery.mjs?v=arena-14a'
 const tags='Early entry|Early exit|Overtrading|Revenge trading|FOMO|Hesitation|Correct read|Good hold|Disciplined loss|Rule violation'.split('|')
 const stages=['Draft','Planned','Cancelled','Invalidated']
 const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
@@ -65,7 +65,13 @@ export async function journal(root,profile,tracks,mode,profileName){
     if(mode==='academy'&&!complete.length) return
     if(mode!=='journal'){
       const graduate=mode==='academy'
-      root.innerHTML=`<section class="panel"><h2>${graduate?'Graduate Development':'Daily development'}</h2>
+      root.innerHTML=`<section class="panel"><h2>${graduate?'Graduate Development':'Financial overview'}</h2>
+        ${!graduate?`<div class="ja">${go('Plan trade · risk & position sizing','new')}${go('Encrypted backups','backups')}</div>
+        <h3>Trading performance</h3><div class="jgrid">${totals(trades)}</div>
+        <h3>Investment portfolio</h3>${open.filter(t=>t.activity===activities[2]).map(t=>go(t.symbol+' · '+bucket(t),'edit/'+t.id)).join(' ')||'No open investments logged'}
+        <details><summary>Available capital · Wallet connection pending</summary>
+        <p>Income and expenses · Pending</p><p>Financial obligations · Pending</p><p>Capital allocation · Pending</p></details>
+        <h3>Recent financial activity</h3><div class="ja">${[...trades].sort((a,b)=>String(b.created).localeCompare(a.created)).slice(0,3).map(t=>go(t.symbol+' · '+bucket(t)+' · '+status(t),'edit/'+t.id)).join('')||'No trades logged'}</div>`:''}
         ${graduate?`<p>${tracks.map(([m,n])=>m+' · '+n+'/7').join(' &nbsp; / &nbsp; ')} · ${trades.filter(t=>t.reviewed).length} trades reviewed</p>
         <p>Mark a trend and its first pullback in Market Studio. Identify invalidation, then log a simulation or explain why you passed in a session reflection.</p>
         ${complete.map(([m])=>`<details><summary>${m} · Completed lessons</summary><div class="ja">${lessonTitles.map((name,i)=>link(name,lessonRoute(m,i))).join('')}</div></details>`).join('')}
@@ -79,7 +85,7 @@ export async function journal(root,profile,tracks,mode,profileName){
     }
     const [,page,id]=location.hash.split('/')
     const record=records.find(t=>t.id===id)
-    root.innerHTML=`<div class="ja tabs">${go('Overview')}${go('History','history')}${go('Review','review')}${go('Backups','backups')}<button id="export">Export JSON ↓</button></div>
+    root.innerHTML=`<div class="ja tabs">${go('Plan trade · risk & sizing','new')}${go('Overview')}${go('History','history')}${go('Review','review')}${go('Backups','backups')}<button id="export">Export JSON ↓</button></div>
       <small>Browser storage · This device only. Node 001 unavailable pending commissioning. JSON export is unencrypted.</small><small id="lastBackup"></small><div id="jbody"></div>`
     root.querySelector('.tabs a[href="#journal'+(['history','review','backups'].includes(page)?'/'+page:'')+'"]')?.setAttribute('aria-current','page')
     root.querySelector('#export').onclick=()=>{
