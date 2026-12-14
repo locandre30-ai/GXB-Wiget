@@ -743,9 +743,11 @@ function renderLearningActivity() {
   paint();
 }
 
+import {adaptive} from './adaptive.mjs?v=arena-14b'
 function renderAcademy() {
   const state = activeProfile().state;
   const [, page, target, mode, skill] = location.hash.split('/');
+  if (!page) workspace.append(adaptive(guest?null:store.book.active));
   if (!page) mountJournal('academy', workspace);
   if (!page) workspace.append(link('Learn About Asue', 'https://asue.whoiskingdarius.com/asue/#learn'));
   if (Object.hasOwn(STUDY_SECTIONS, page)) {
