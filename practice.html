@@ -4,10 +4,10 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>GXB — ICC Practice Arena</title>
-  <link rel="stylesheet" href="./arena/market-art.css?v=arena-14-r2">
-  <link rel="stylesheet" href="./arena/academy-art.css?v=arena-14-r2">
-  <link rel="stylesheet" href="./arena/journey-art.css?v=arena-14-r2">
-  <link rel="stylesheet" href="./arena/guide-avatar.css?v=arena-14-r2">
+  <link rel="stylesheet" href="./arena/market-art.css?v=academy-14-r3">
+  <link rel="stylesheet" href="./arena/academy-art.css?v=academy-14-r3">
+  <link rel="stylesheet" href="./arena/journey-art.css?v=academy-14-r3">
+  <link rel="stylesheet" href="./arena/guide-avatar.css?v=academy-14-r3">
   <style>
     /* ==========================================================
       GXB — ICC Practice Arena
@@ -751,14 +751,14 @@
       location.hostname === "locandre30-ai.github.io" &&
       location.pathname.toLowerCase() === "/gxb-wiget/practice.html" &&
       new URLSearchParams(location.search).get("legacy") !== "1") {
-    location.replace(new URL("./arena.html?v=arena-14-r2", location.href));
+    location.replace(new URL("./arena.html?v=academy-14-r3", location.href));
   } else
   (async () => {
-    const { connectTraining, cleanState } = await import("./arena/training.mjs?v=arena-14-r2");
-    const { lessonTitles, lessonChapter, lessonRoute, recommendLesson, recommendationReason } = await import("./arena/practice-learning.mjs?v=arena-14-r2");
-    const { CHECK_INS, recordActivity, pressureQuestion, tutoringEvidence, latestCheckIn } = await import("./arena/activity.mjs?v=arena-14-r2");
-    const {exercise}=await import("./arena/adaptive.mjs?v=arena-14-r2");
-    const { GUIDE_NAME, DAILY_QUESTIONS, dailyApplications, academyDay, academyGrowth, reinforcementDrills, cleanIntroduction, introductionReply, bitcoinLessons, bitcoinReads, checkpointCues, cleanLearning, learningFocus, recordCheckpoint, recoveryQuestions } = await import("./arena/learning.mjs?v=arena-14-r2");
+    const { connectTraining, cleanState } = await import("./arena/training.mjs?v=academy-14-r3");
+    const { lessonTitles, lessonChapter, lessonRoute, recommendLesson, recommendationReason } = await import("./arena/practice-learning.mjs?v=academy-14-r3");
+    const { CHECK_INS, recordActivity, pressureQuestion, tutoringEvidence, latestCheckIn } = await import("./arena/activity.mjs?v=academy-14-r3");
+    const {exercise,riskQuestion}=await import("./arena/adaptive.mjs?v=academy-14-r3");
+    const { GUIDE_NAME, DAILY_QUESTIONS, dailyApplications, academyDay, academyGrowth, reinforcementDrills, cleanIntroduction, introductionReply, bitcoinLessons, bitcoinReads, checkpointCues, cleanLearning, learningFocus, recordCheckpoint, recoveryQuestions } = await import("./arena/learning.mjs?v=academy-14-r3");
     "use strict";
     /* ==========================================================
       ICC Practice Arena engine
@@ -1809,7 +1809,7 @@
       $("practiceQuestionNote").textContent = saved
         ? `${saved} of ${ROUNDS_PER_SESSION} decisions saved. Pick up at the next setup.`
         : "Name the chart evidence before you answer. Your decisions save as you go.";
-      const track = ST.journey?.market === "bitcoin" ? "bitcoin" : "gold";
+      const track = ST.journey?.market || 'gold';
       $("practiceAcademyLink").href = "./arena.html#academy/" + track;
     });
 
@@ -2261,7 +2261,7 @@
         guide.textContent += ` ${scored.length} setups had a scored R outcome. ${losses.length} finished negative, including ${correctLosses} with the expected decision.`;
       }
       $("recommendedTitle").textContent = lessonTitles[recommendation.chapter];
-      $("recommendedSkill").textContent = (recommendation.market === "bitcoin" ? "Bitcoin" : "Gold") +
+      $("recommendedSkill").textContent = (recommendation.market === "bitcoin" ? "Bitcoin" : recommendation.market==="stocks"?"Stocks & ETFs":"Gold") +
         " · " + (recommendation.drill ?? reinforcementDrills[recommendation.chapter]);
       $("recommendedReason").textContent = recommendationReason(recommendation);
       const learningPage = lessonRoute(recommendation.market, recommendation.chapter, recommendation.drill);
@@ -2644,6 +2644,7 @@ Stats: ${SES.correct}/${ROUNDS_PER_SESSION} correct · Total R ${SES.rTotal>0?"+
         sizeCanvases();document.querySelector('.wrap h1')?.focus?.();window.scrollTo(0,0);
       }
       const MARKETS={
+        stocks:{name:'Stocks & ETFs',symbol:'PAPER-ETF',instrument:'Synthetic ETF · USD per share',description:'Read price movement in a simulated equity fund.',intro:'A stock is a share of one company. An ETF can hold many securities. Here you will read a fictional ETF priced in dollars per share. Watch how price moves between swings. A new session can open beyond the previous close.',base:100,unit:0.5},
         gold:{name:'Gold',symbol:'XAU/USD',instrument:'XAU/USD · Gold / US dollar',description:'Explore a market shaped by global demand, economic news and changing expectations.',intro:'Gold is a physical asset. XAU/USD identifies gold priced in US dollars. Gold futures are different instruments with symbols such as GC and MGC; this lesson is a synthetic XAU/USD price study, not a futures contract simulation.',base:2400,unit:2},
         bitcoin:{name:'Bitcoin',symbol:'BTC/USD',instrument:'BTC/USD · Bitcoin / US dollar',description:'Start with Bitcoin. Learn how price moves, how trends form and when to wait.',intro:'Bitcoin is a digital asset traded on exchanges. BTC/USD identifies Bitcoin priced in US dollars. Prices can differ between venues, and movement can be sharp. Your first task is observation.',base:60000,unit:100}
       };
@@ -2737,7 +2738,7 @@ Stats: ${SES.correct}/${ROUNDS_PER_SESSION} correct · Total R ${SES.rTotal>0?"+
       function chooseMarket(){
         home.replaceChildren(el('div','GXB / CHOOSE YOUR MARKET','eyebrow'),el('h1',`${activeProfile().name}, where will you begin?`),el('p','One market. One first step. Learn to observe before you act.'));
         const cards=marketCards();
-        home.append(cards,el('small','Both journeys begin with synthetic examples. No live prices or brokerage account needed.'),action('← Back to my home',showHome));window.scrollTo(0,0);
+        home.append(cards,el('small','All journeys begin with synthetic examples. No live prices or brokerage account needed.'),action('← Back to my home',showHome));window.scrollTo(0,0);
       }
       function journeyPanel(){
         const j=journeyState(),m=MARKETS[j.market],section=el('section',undefined,'journeyHero');
@@ -2939,8 +2940,8 @@ Stats: ${SES.correct}/${ROUNDS_PER_SESSION} correct · Total R ${SES.rTotal>0?"+
         let first=true,resolved=false,usedHint=false;
         const prior=ST.learning?.evidence?.[market]?.[chapter];
         const needsPractice=prior?.attempts>=2 && prior.firstCorrect/prior.attempts<.7;
-        const clue=chapter===1 && question===0
-          ? 'Compare successive swing highs and successive swing lows. Name the structure before judging any one candle.'
+        const clue=chapter===1
+          ? 'Compare successive peaks and troughs. Check whether the final close holds beyond an earlier boundary.'
           : checkpointCues[chapter];
         const details=el('details');
         details.append(el('summary','Show a clue'),el('p',clue));
@@ -3033,23 +3034,20 @@ Stats: ${SES.correct}/${ROUNDS_PER_SESSION} correct · Total R ${SES.rTotal>0?"+
         const attempts=ST.learning?.evidence?.[key]?.[0]?.attempts??0;
         const total=dailyMode()?DAILY_QUESTIONS:3;
         const m=MARKETS[key];let round=0,misses=0;
-        const goldReads=[
-          ['On this synthetic Gold chart, identify the sequence of rising swing highs and lows.',['Uptrend','Downtrend','Consolidation'],0,'Gold is making higher highs and higher lows. A candle that closes down can still sit within an uptrend.'],
-          ['Gold’s successive rallies stall below the previous peaks. What does the chart show?',['Uptrend','Downtrend','Consolidation'],1,'Lower lows and lower highs show a downtrend. A single upward candle does not confirm a reversal.'],
-          ['Gold keeps returning between similar highs and lows. What structure fits these price swings?',['Uptrend','Downtrend','Consolidation'],2,'Repeated turns without directional progress suggest consolidation.']
-        ];
-        const reads=key==='bitcoin'?bitcoinReads:goldReads;
+        const evidence=ST.learning?.evidence?.[key]?.[0];
+        const reads=[0,1,2].map(i=>exercise(key,0,i,evidence));
         function frame(){home.replaceChildren(el('div',`GXB / ${m.name.toUpperCase()} / MISSION 1`,'eyebrow'));home.append(action('← My journey',showHome));window.scrollTo(0,0);}
         function intro(){frame();home.append(el('h1','Meet the market.'),el('p',m.intro));const card=el('section',undefined,'homeCard');card.append(el('h2','What is day trading?'),el('p','Day trading means opening and closing a position within the same trading day. Your learning starts earlier: reading price, understanding risk, and knowing when to stay out.'),el('h2','Your first mission'),el('p','Read three small charts: uptrend, downtrend and consolidation. Each candle summarizes an opening price, a closing price, a high and a low. Here, teal candles close higher than they open; pink candles close lower. The wick shows the high and low.'),action('Show me the chart →',draw,true));home.append(card,el('small','Illustrative, synthetic prices in US dollars. This lesson is not a view of today’s market.'));}
         function draw(){
           frame();home.append(el('h1',`Read ${round+1} of ${total}`));
-          const [prompt,answers,correct,why]=reads[round];
+          const {prompt,choices:answers,right,why,values}=reads[round];
+          const correct=answers.indexOf(right);
           const feedback=el('p','Choose an answer to compare your read with the chart.','missionFeedback');
           feedback.setAttribute('aria-live','polite');
           const guide=adaptiveChoices({market:key,chapter:0,question:round,total,prompt,answers,correct,why,feedback,
             advance:()=>{round++;if(round<reads.length)draw();else if(dailyMode())showApplications(key,0,attempts,complete);else complete();},
             finished:round<reads.length-1?'Next chart →':dailyMode()?'Next question →':'Complete mission →',onMiss:()=>misses++});
-          home.append(checkpointLayout(skillChart(m,0,round),guide));
+          home.append(checkpointLayout(skillChart(m,0,round,0,values),guide));
         }
         function complete(){
           const j=journeyState();
@@ -3066,7 +3064,7 @@ Stats: ${SES.correct}/${ROUNDS_PER_SESSION} correct · Total R ${SES.rTotal>0?"+
         }
         intro();
       }
-      function skillChart(m,chapter,round,variant=0){
+      function skillChart(m,chapter,round,variant=0,generated=null){
         const figure=el('figure');figure.style.margin='18px 0';
         const bitcoin=m.symbol==="BTC/USD";
         if(chapter===6){
@@ -3087,8 +3085,8 @@ Stats: ${SES.correct}/${ROUNDS_PER_SESSION} correct · Total R ${SES.rTotal>0?"+
           [[2,4.5,3,6,4.2,9.5,7.7,6.3],[2,5,3,7,4.4,9,6,2.6],[2,4,3,7,9,8.4,9.25,8.7,9.1]],
           [[2,5,3.2,7,4.8,10,8.2,6.7],[3,6,4,8,5.4,10,7,3.3],[2,5,4,8,10,9.2,10.3,9.4,10.1]]
         ];
-        const values=chapter===2 && variant ? pullbackVariants[variant-1][round]
-          : bitcoin&&chapter===0?btcOpening[round]:sets[chapter][round],generic=chapter===3;
+        const values=generated || (chapter===2 && variant ? pullbackVariants[variant-1][round]
+          : bitcoin&&chapter===0?btcOpening[round]:sets[chapter][round]),generic=chapter===3;
         const price=v=>generic?(bitcoin?60000+(v-100)*250:v):m.base+v*m.unit;
         // One deterministic minute series per setup. Every timeframe aggregates
         // these same observations; switching never invents a different market.
@@ -3126,7 +3124,7 @@ Stats: ${SES.correct}/${ROUNDS_PER_SESSION} correct · Total R ${SES.rTotal>0?"+
           let marks='';for(let i=0;i<6;i++){const p=lo+(hi-lo)*i/5;marks+=`<path d="M25 ${y(p)}H${right}" stroke="var(--line)"/><text x="${right+8}" y="${y(p)+4}" fill="var(--muted)" font-size="11">${money(p)}</text>`;}
           const rail=(value,label)=>`<path d="M25 ${y(value)}H${right}" stroke="var(--gold)" stroke-dasharray="5 4"/><text x="${Math.max(28,right-240)}" y="${y(value)-5}" fill="var(--gold)" font-size="11">${label} ${money(value)}</text>`;
           if(generic)marks+=rail(price(100),'Planned entry')+rail(price(98),'Planned stop');
-          const markedSwing=chapter===1&&round===1 || chapter===2&&round<2 ? swingLowAfter(4) : null;
+          const markedSwing=chapter===2&&round<2 ? swingLowAfter(4) : null;
           if(markedSwing)marks+=rail(markedSwing.l,'Previous swing low');
           if(chapter===2 && markedSwing){
             const zoneTop=markedSwing.l+m.unit*.55;
@@ -3205,7 +3203,15 @@ Stats: ${SES.correct}/${ROUNDS_PER_SESSION} correct · Total R ${SES.rTotal>0?"+
             ['What makes a useful next-session lesson?',['Never lose again','Wait for the pullback confirmation required by my plan','Trade more often'],1,'A specific action can be practiced and reviewed. A promised outcome cannot.']
           ]}
         };
-        const lesson=(key==='bitcoin'?bitcoinLessons:lessons)[chapter];let round=0;
+        const lesson=(key==='bitcoin'?bitcoinLessons:lessons)[chapter];
+        if(key==='stocks')lesson.intro=[
+          '', 'Read the swings of this fictional ETF. A move in a fund does not tell you how every holding performed.',
+          'Watch how far this ETF pulls back relative to its last swing low.',
+          'Use whole shares in this example. A gap between trading sessions can carry price through a stop.',
+          'Define an entry trigger before acting on a move in the fund.',
+          'Review your exit conditions before the session closes. The next opening price can differ.',
+          'Review each simulated share trade in units of planned risk.'
+        ][chapter];let round=0;
         const attempts=ST.learning?.evidence?.[key]?.[chapter]?.attempts??0;
         const total=dailyMode()?DAILY_QUESTIONS:3;
         const replay=Math.floor(attempts/total);
@@ -3226,17 +3232,16 @@ Stats: ${SES.correct}/${ROUNDS_PER_SESSION} correct · Total R ${SES.rTotal>0?"+
           home.append(el('p',lesson.intro),el('small',`Guided checkpoint ${round+1} of ${total} · synthetic teaching examples`,'checkpointLabel'));
           const scenario=variant===1?[1,0,2][round]:round;
           const questions=variant===1?replayPullbacks:variant===2?replayZones:lesson.questions;
-          const generated=chapter===1 && attempts>=3 ? exercise(attempts+round+(key==='bitcoin'?90:0),(round+replay)%3,Number(replay>1)) : null;
-          if(generated)generated.chart.querySelector('strong').remove();
-          const [prompt,answers,correct,why]=generated?[generated.prompt,generated.choices,generated.choices.indexOf(generated.right),generated.why]:questions[scenario];
-          const shift=replay ? (replay+scenario)%answers.length : 0;
+          const generated=chapter===1?exercise(key,chapter,round,{attempts,firstCorrect:baseline}):null;
+          const [prompt,answers,correct,why]=generated?[generated.prompt,generated.choices,generated.choices.indexOf(generated.right),generated.why]:chapter===3&&scenario===1?riskQuestion(key,{attempts,firstCorrect:baseline}):questions[scenario];
+          const shift=(attempts+scenario+replay)%answers.length;
           const choices=[...answers.slice(shift),...answers.slice(0,shift)];
           const card=el('section',undefined,'homeCard'),feedback=el('p','','missionFeedback');
           feedback.setAttribute('aria-live','polite');
           const guide=adaptiveChoices({market:key,chapter,question:scenario,checkpointIndex:round,total,prompt,answers:choices,correct:(correct-shift+answers.length)%answers.length,why,feedback,
             advance:()=>{round++;if(round<lesson.questions.length)draw();else if(dailyMode())showApplications(key,chapter,attempts,finish);else finish();},
             finished:round<lesson.questions.length-1?'Next checkpoint →':dailyMode()?'Next question →':'Finish skill →'});
-          card.append(checkpointLayout(generated?.chart??skillChart(m,chapter,scenario,variant),guide,generated?null:setupHelp(chapter,scenario)));
+          card.append(checkpointLayout(skillChart(m,chapter,scenario,variant,generated?.values),guide,generated?null:setupHelp(chapter,scenario)));
           home.append(card);
         }
         function finish(){

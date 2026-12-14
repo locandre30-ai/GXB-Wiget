@@ -1,12 +1,12 @@
 import { cleanPortfolio } from './portfolio.mjs?v=arena-14-r2';
 import { cleanStudy } from './study-store.mjs?v=arena-14-r2';
-import { cleanLearning } from './learning.mjs?v=arena-14-r2';
+import { cleanLearning } from './learning.mjs?v=academy-14-r3';
 import { cleanOrder, cleanWatch } from './workspace.mjs?v=arena-14-r2';
-import { cleanRecommendation } from './practice-learning.mjs?v=arena-14-r2';
+import { cleanRecommendation } from './practice-learning.mjs?v=academy-14-r3';
 export const KEY = 'gxb_arena_v2_r1';
 export const LEGACY_BOOK = 'gxb_arena_profiles_v1';
 export const LEGACY_STATE = 'gxb_arena_v1';
-export const MARKETS = ['gold', 'bitcoin'];
+export const MARKETS = ['gold', 'bitcoin', 'stocks'];
 export const PALETTES = ['classic', 'ocean', 'mono', 'holo'];
 export const DRILLS = ['Trend Confirmation', 'Continuation Recognition', 'Entries', 'Exits', 'Avoiding Chase Trades'];
 const counters = ['xp', 'dayStreak', 'sessions', 'bestCombo', 'rounds', 'correct'];

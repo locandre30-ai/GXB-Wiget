@@ -4,7 +4,7 @@ export const assessmentFields = {
   experience: ['New to charts', 'Some chart practice', 'Regular practice'],
   focus: ['Structure', 'Risk', 'Entries and exits']
 };
-const tracks = ['gold', 'bitcoin'];
+const tracks = ['gold', 'bitcoin', 'stocks'];
 const paperActions = ['long', 'short', 'cancel', 'exit'];
 export const GUIDE_NAME = 'GXB AI';
 export const DAILY_QUESTIONS = 10;
@@ -96,6 +96,7 @@ export function cleanLearning(raw) {
   const valid = Object.entries(assessmentFields).every(([key, options]) => options.includes(assessment?.[key]));
   const evidence = {};
   for (const market of tracks) {
+    if(market==='stocks'&&!raw?.evidence?.stocks) continue;
     evidence[market] = {};
     for (let chapter = 0; chapter <= 6; chapter++) {
       const skill = raw?.evidence?.[market]?.[chapter];
@@ -115,7 +116,7 @@ export function cleanLearning(raw) {
 
 export function recordCheckpoint(state, market, chapter, correct) {
   state.learning ??= cleanLearning();
-  const chapters = state.learning.evidence[market];
+  const chapters = state.learning.evidence[market] ??= {};
   const prior = chapters[chapter] ?? { attempts: 0, firstCorrect: 0 };
   if (prior.attempts >= 100000) return;
   chapters[chapter] = { attempts: prior.attempts + 1, firstCorrect: prior.firstCorrect + Number(correct) };
@@ -142,7 +143,7 @@ export function learningFocus(state, market) {
   const learning = state.learning ?? cleanLearning();
   const reps = Object.entries(state.skills ?? {}).filter(([, s]) => s.rounds >= 3 && s.correct / s.rounds < .7)
     .sort(([, a], [, b]) => a.correct / a.rounds - b.correct / b.rounds);
-  const lessons = Object.entries(learning.evidence[market]).filter(([, s]) => s.attempts >= 2 && s.firstCorrect / s.attempts < .7)
+  const lessons = Object.entries(learning.evidence[market]??{}).filter(([, s]) => s.attempts >= 2 && s.firstCorrect / s.attempts < .7)
     .sort(([, a], [, b]) => a.firstCorrect / a.attempts - b.firstCorrect / b.attempts);
   if (lessons.length) return { chapter: Number(lessons[0][0]), reason: 'Your first answers on this track suggest revisiting this skill.' };
   if (reps.length) {

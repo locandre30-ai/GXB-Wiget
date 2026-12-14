@@ -1,5 +1,5 @@
 import {ledger,format,quantity,bucket,journalStore} from './journal-ledger.mjs?v=arena-14-r2'
-import {lessonTitles,lessonRoute} from './practice-learning.mjs?v=arena-14-r2'
+import {lessonTitles,lessonRoute} from './practice-learning.mjs?v=academy-14-r3'
 const activities=['Day trade','Swing trade','Long-term investment','Simulation / practice']
 const environments=['Paper','Live','Evaluation','Funded']
 import {assets,specification} from './journal-instruments.mjs?v=arena-14-r2'

@@ -3,17 +3,17 @@ import { renderPortfolioLab } from './portfolio-lab.mjs?v=arena-14-r2';
 import { savePortfolioWeek } from './portfolio.mjs?v=arena-14-r2';
 import { academyDirectory, ambientReflection, renderStudySection, STUDY_SECTIONS } from './academy-library.mjs?v=arena-14-r2';
 import { recordActivity } from './activity.mjs?v=arena-14-r2';
-import { GUIDE_NAME, academyDay, academyGrowth, marketObservation, recordPaperDecision, reinforcementDrills } from './learning.mjs?v=arena-14-r2';
+import { GUIDE_NAME, academyDay, academyGrowth, marketObservation, recordPaperDecision, reinforcementDrills } from './learning.mjs?v=academy-14-r3';
 import { setupNavigation } from './navigation.mjs?v=arena-14-r2';
 import { marketBrief, watchlist } from './market-watch.mjs?v=arena-14-r2';
 import { clearStudio, renderStudio } from './studio.mjs?v=arena-14-r2';
-import { DRILLS, exportBook, importBook, newProfile, openStore, PALETTES } from './store.mjs?v=arena-14-r2';
-import { lessonTitles as lessons, lessonChapter, lessonRoute, practiceMarket, recommendationReason } from './practice-learning.mjs?v=arena-14-r2';
+import { DRILLS, exportBook, importBook, newProfile, openStore, PALETTES } from './store.mjs?v=academy-14-r3';
+import { lessonTitles as lessons, lessonChapter, lessonRoute, practiceMarket, recommendationReason } from './practice-learning.mjs?v=academy-14-r3';
 import { LocalIdentity } from './identity.mjs?v=arena-14-r2';
 
 import { journal } from './journal.mjs?v=arena-14-r2';
-import {search,pulse} from './founder.mjs?v=arena-14-r2'
-search(()=>['gold','bitcoin'].flatMap(m=>lessons.map((l,i)=>[marketNames[m]+' · '+l, '#'+lessonRoute(m,i),'academy lessons'])))
+import {search,pulse} from './founder.mjs?v=academy-14-r3'
+search(()=>['gold','bitcoin','stocks'].flatMap(m=>lessons.map((l,i)=>[marketNames[m]+' · '+l, '#'+lessonRoute(m,i),'academy lessons'])))
 const workspace = document.querySelector('#workspace');
 function mountJournal(mode, parent) {
   if (guest && mode !== 'journal') return;
@@ -330,7 +330,7 @@ function renderTraining(view, market, lesson, focus, { reinforce = false, retry 
   if (reinforce) frame.dataset.reinforce = 'true';
   frame.retrySetup = retry;
   frame.title = view === 'academy' ? 'Academy lesson workspace' : 'Free Practice training';
-  frame.src = './practice.html?v=arena-14-r2&view=' + view;
+  frame.src = './practice.html?v=academy-14-r3&view=' + view;
   workspace.append(frame);
 }
 
@@ -743,11 +743,10 @@ function renderLearningActivity() {
   paint();
 }
 
-import {adaptive} from './adaptive.mjs?v=arena-14-r2'
 function renderAcademy() {
   const state = activeProfile().state;
   const [, page, target, mode, skill] = location.hash.split('/');
-  if (!page) workspace.append(adaptive(guest?null:store.book.active));
+
   if (!page) mountJournal('academy', workspace);
   if (!page) workspace.append(link('Learn About Asue', 'https://asue.whoiskingdarius.com/asue/#learn'));
   if (Object.hasOwn(STUDY_SECTIONS, page)) {
@@ -762,10 +761,10 @@ function renderAcademy() {
     ['bitcoin', 'Cryptocurrency', 'Bitcoin · Digital Assets'],
     ['stocks', 'Stocks & ETFs', 'Equities and exchange-traded funds']
   ];
-  if (page === 'gold' || page === 'bitcoin') {
+  if (tracks.some(([id])=>id===page)) {
     const nav = node('div', undefined, 'actions academy-track-nav');
     nav.append(link('← Academy', '#academy'));
-    for (const [id, title] of tracks.slice(0, 2)) {
+    for (const [id, title] of tracks) {
       const tab = link(title, '#academy/' + id);
       if (id === page) tab.setAttribute('aria-current', 'page');
       nav.append(tab);
@@ -795,19 +794,15 @@ function renderAcademy() {
   journeys.append(node('h2', 'Market Journeys'));
   const grid = node('div', undefined, 'academy-track-grid');
   for (const [id, title, detail] of tracks) {
-    const available = id !== 'stocks';
-    const card = available ? link('', '#academy/' + id, 'panel academy-track-card')
-      : node('article', undefined, 'panel academy-track-card unavailable');
+    const card = link('', '#academy/' + id, 'panel academy-track-card');
     const photo = node('span', undefined, 'academy-track-art market-art-' + id);
     photo.setAttribute('aria-hidden', 'true');
     card.append(photo, node('h3', title), node('p', detail));
-    if (available) {
+    {
       const progress = progressFor(state, id);
       const started = progress.count > 0 || Object.keys(state.learning?.evidence[id] ?? {}).length > 0;
       card.append(node('small', progress.count + ' of 7 lessons complete'),
         node('span', progress.count === 7 ? 'Review Journey' : started ? 'Continue Journey' : 'Begin Journey', 'academy-track-action'));
-    } else {
-      card.append(node('small', 'Structured curriculum in development'));
     }
     grid.append(card);
   }
@@ -842,7 +837,7 @@ function renderPractice() {
     (state.draft?.session.results.length && state.draft.focus !== focus ? ' · Finish your saved session to start this drill.' : '')));
   if (report) {
     panel.append(node('p', 'Today’s reinforcement · ' + focus + (state.draft?.session.results.length && state.draft.focus !== focus ? ' · Finish your saved draft or select this drill when ready.' : '')));
-    const symbol = report.market === 'bitcoin' ? 'COINBASE:BTCUSD' : 'OANDA:XAUUSD';
+    const symbol = report.market === 'bitcoin' ? 'COINBASE:BTCUSD' : report.market==='stocks'?'AMEX:SPY':'OANDA:XAUUSD';
     const marketChart = link('Open ' + marketNames[report.market] + ' market chart on TradingView', 'https://www.tradingview.com/chart/?symbol=' + encodeURIComponent(symbol));
     marketChart.target = '_blank';
     marketChart.rel = 'noopener noreferrer';

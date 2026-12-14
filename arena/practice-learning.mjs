@@ -6,7 +6,7 @@ const drillChapters = new Map([
   ['Exits', 5], ['Avoiding Chase Trades', 4]
 ]);
 
-export const practiceMarket = state => state.journey.market === 'bitcoin' ? 'bitcoin' : 'gold';
+export const practiceMarket = state => state.journey.market || 'gold';
 export const lessonChapter = drill => drillChapters.get(drill);
 
 export function lessonRoute(market, chapter, drill) {
@@ -40,7 +40,7 @@ export function recommendationReason(recommendation) {
 }
 
 export function cleanRecommendation(value) {
-  if (!value || !['gold', 'bitcoin'].includes(value.market) || !lessonTitles[value.chapter] ||
+  if (!value || !['gold', 'bitcoin', 'stocks'].includes(value.market) || !lessonTitles[value.chapter] ||
       !Number.isInteger(value.chapter)) return undefined;
   const { market, chapter, drill, attempts, misses } = value;
   if (lessonChapter(drill) === chapter && Number.isInteger(attempts) && attempts >= 3 && attempts <= 10 &&
