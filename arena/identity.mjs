@@ -1,4 +1,4 @@
-import { newProfile } from './store.mjs?v=arena-14a';
+import { newProfile } from './store.mjs?v=arena-14-r1';
 
 // The shell uses this identity contract for listing, selection and creation.
 // A managed adapter can supply remote identities after an explicit sign-in.

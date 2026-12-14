@@ -1,4 +1,4 @@
-import { advancePaper, applyPaperCommand, createPaperAccount, paperSnapshot, settlePaperWeek } from './paper.mjs?v=arena-14a';
+import { advancePaper, applyPaperCommand, createPaperAccount, paperSnapshot, settlePaperWeek } from './paper.mjs?v=arena-14-r1';
 const HEADER = 'timestamp,open,high,low,close,volume';
 const RESOLUTIONS = [1, 5, 15, 60, 1440];
 const MINUTE = 60_000;

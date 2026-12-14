@@ -1,4 +1,4 @@
-import { parseReplayFile } from './replay.mjs?v=arena-14a';
+import { parseReplayFile } from './replay.mjs?v=arena-14-r1';
 
 export const WEEK_SOURCE = 'Synthetic practice week';
 export const WEEK_GOAL = [2, 3];

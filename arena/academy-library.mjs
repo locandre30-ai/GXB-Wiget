@@ -1,5 +1,5 @@
-import { ARCHIVES, KNOWLEDGE, REFLECTIONS } from './study-content.mjs?v=arena-14a';
-import { CATEGORIES, cleanVideo, DRILLS, LESSONS, LEVELS, touchStudy, VIDEO_MARKETS, youtubeId } from './study-store.mjs?v=arena-14a';
+import { ARCHIVES, KNOWLEDGE, REFLECTIONS } from './study-content.mjs?v=arena-14-r1';
+import { CATEGORIES, cleanVideo, DRILLS, LESSONS, LEVELS, touchStudy, VIDEO_MARKETS, youtubeId } from './study-store.mjs?v=arena-14-r1';
 
 export const STUDY_SECTIONS = {
   lounge: ['Learning Lounge', 'Watch and organize educational videos.', '▶'],

@@ -1,11 +1,11 @@
-import {ledger,format,quantity,bucket,journalStore} from './journal-ledger.mjs?v=arena-14a'
-import {lessonTitles,lessonRoute} from './practice-learning.mjs?v=arena-14a'
+import {ledger,format,quantity,bucket,journalStore} from './journal-ledger.mjs?v=arena-14-r1'
+import {lessonTitles,lessonRoute} from './practice-learning.mjs?v=arena-14-r1'
 const activities=['Day trade','Swing trade','Long-term investment','Simulation / practice']
 const environments=['Paper','Live','Evaluation','Funded']
-import {assets,specification} from './journal-instruments.mjs?v=arena-14a'
-import {effective} from './journal-events.mjs?v=arena-14a'
-import {corrections} from './journal-corrections.mjs?v=arena-14a'
-import {recovery} from './journal-recovery.mjs?v=arena-14a'
+import {assets,specification} from './journal-instruments.mjs?v=arena-14-r1'
+import {effective} from './journal-events.mjs?v=arena-14-r1'
+import {corrections} from './journal-corrections.mjs?v=arena-14-r1'
+import {recovery} from './journal-recovery.mjs?v=arena-14-r1'
 const tags='Early entry|Early exit|Overtrading|Revenge trading|FOMO|Hesitation|Correct read|Good hold|Disciplined loss|Rule violation'.split('|')
 const stages=['Draft','Planned','Cancelled','Invalidated']
 const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
@@ -42,7 +42,7 @@ function rows(records,empty='No matching records.'){
     <span>${status(t)}<b>${t.sessionRecord?'›':money(ledger(t).net)}</b></span></a>`).join('')||`<p>${empty}</p>`
 }
 const actions=`<div class="ja">${go('Quick Log','quick','button primary')}${go('New Trade','new')}${go('Start Session','session')}</div>`
-export async function journal(root,profile,tracks,mode,profileName){
+export async function journal(root,profile,tracks,mode,profileName,portfolio={}){
   root.className='journal'
   if(!profile){
     root.innerHTML=link('Choose a local profile to journal','entrance')
@@ -67,7 +67,8 @@ export async function journal(root,profile,tracks,mode,profileName){
       const graduate=mode==='academy'
       root.innerHTML=`<section class="panel"><h2>${graduate?'Graduate Development':'Financial overview'}</h2>
         ${!graduate?`<div class="ja">${go('Plan trade · risk & position sizing','new')}${go('Encrypted backups','backups')}</div>
-        <h3>Trading performance</h3><div class="jgrid">${totals(trades)}</div>
+        <small>Browser storage · Last verified Journal backup · ${store.lastBackup?new Date(store.lastBackup.at).toLocaleString():'None yet'}</small>
+        <h3>Trading performance</h3><div class="jm">${totals(trades)}</div>
         <h3>Investment portfolio</h3>${open.filter(t=>t.activity===activities[2]).map(t=>go(t.symbol+' · '+bucket(t),'edit/'+t.id)).join(' ')||'No open investments logged'}
         <details><summary>Available capital · Wallet connection pending</summary>
         <p>Income and expenses · Pending</p><p>Financial obligations · Pending</p><p>Capital allocation · Pending</p></details>
@@ -101,13 +102,19 @@ export async function journal(root,profile,tracks,mode,profileName){
     if(page==='backups')return
     if(['quick','new','session','sim','edit'].includes(page)||record){
       if(page==='edit'&&!record) throw Error('Record unavailable.')
-      return editor(body,record,page,sessions,trades,save,()=>journal(root,profile,tracks,mode,profileName))
+      return editor(body,record,page,sessions,trades,save,()=>journal(root,profile,tracks,mode,profileName,portfolio))
     }
     const overview=!page
+    const simulations=Object.entries(portfolio).flatMap(([market,account])=>
+      (account?.ledger||[]).filter(t=>t.type==='trade').map(t=>({...t,market})))
+    const studio=`<section class="panel"><h3>Simulation · Market Studio (${simulations.length})</h3>
+      <small>Linked paper trades · USD · saved with ${link('profile backups','settings')} and excluded from manual Journal totals. Times follow the synthetic market.</small>
+      ${simulations.reverse().map(t=>`<details><summary>${esc(t.market)} · ${esc(t.side)} · net ${t.net.toFixed(2)}</summary>
+       <p>${new Date(t.time).toISOString()} · ${t.quantity} units · Entry ${t.entry} · Exit ${t.exit} · Fees ${t.fees.toFixed(2)} · ${esc(t.reason)}</p></details>`).join('')||'<p>No linked trades yet.</p>'}</section>`
     const assessed=trades.filter(t=>['Yes','No'].includes(t.rules))
     const adherence=assessed.length?assessed.filter(t=>t.rules==='Yes').length+' / '+assessed.length:'—'
     const section=(name,items,empty)=>`<section class="panel"><h3>${name}</h3>${rows(items,empty)}</section>`
-    body.innerHTML=actions+(overview?`<div class="jm">${totals(trades)}${metric('Rules followed · assessed',adherence)}${metric('Pending reflections',pending.length)}</div>
+    body.innerHTML=actions+studio+(overview?`<div class="jm">${totals(trades)}${metric('Rules followed · assessed',adherence)}${metric('Pending reflections',pending.length)}</div>
       ${pending.length?section('Awaiting reflection',pending):''}
       ${due.length?section('Review due',due):''}
       <div class="jsplit">${section('Open positions',open,'No open positions.') }${section('Planned trades',trades.filter(t=>status(t)==='Planned'),'No plans waiting.')}</div>`:'')+

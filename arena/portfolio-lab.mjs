@@ -1,4 +1,4 @@
-import { accountTotals, depositCash, newPaperPortfolio, portfolioReplay } from './portfolio.mjs?v=arena-14a';
+import { accountTotals, depositCash, newPaperPortfolio, portfolioReplay } from './portfolio.mjs?v=arena-14-r1';
 
 const markets = [['gold', 'Gold · XAU/USD'], ['stocks', 'Stocks & ETFs']];
 const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });

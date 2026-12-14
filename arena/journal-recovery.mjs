@@ -1,4 +1,4 @@
-import {seal,unseal,validate,mergePlan} from './journal-backup.mjs?v=arena-14a'
+import {seal,unseal,validate,mergePlan} from './journal-backup.mjs?v=arena-14-r1'
 
 const summary=data=>new Date(data.at).toLocaleString()+' · '+data.count+' records'
 export function recovery(root,store,profileName){
@@ -12,6 +12,9 @@ export function recovery(root,store,profileName){
     <label>Backup password · 12+ characters<input type="password" autocomplete="off" id="secret"></label>
     <div class="ja"><button id="createBackup" class="primary">Create encrypted backup</button></div>
     <div id="download"></div>
+    <details><summary>Protect your profile and paper accounts</summary>
+    <p>Use <a href="#settings">Settings → Back up progress</a> separately for Academy milestones and Portfolio Lab. Pulse notes and adaptive exercise intervals stay in this browser.</p>
+    <p>On iPhone, use the same Safari or Home Screen context each time. Check the profile and counts after reopening. Save to Files and verify the file here before switching contexts. Keep site data intact.</p></details>
     <h3>Verify or restore</h3>
     <p>Select the saved file to confirm your backup date. Verification alone leaves your records unchanged.</p>
     <label>Portable backup<input type="file" id="archive"></label>

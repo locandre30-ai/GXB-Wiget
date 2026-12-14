@@ -372,4 +372,6 @@ a.academy-track-card:hover, .academy-directory-card:hover { border-color: var(--
 .finder a:focus{outline:2px solid var(--gold)}
 .pulse iframe{height:270px;border:none}
 @media(max-width:540px){.top{gap:5px;flex-wrap:wrap}.top .brand-wordmark{display:none}}
+.studio-paper form[hidden]{display:none}
 .fund-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.portfolio-grid form[hidden]{display:none}
+.dashboard-rail .pulse{grid-column:1/-1;min-width:0}

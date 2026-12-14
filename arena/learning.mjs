@@ -1,4 +1,4 @@
-import { cleanActivity } from './activity.mjs?v=arena-14a';
+import { cleanActivity } from './activity.mjs?v=arena-14-r1';
 export const assessmentFields = {
   goal: ['Learn the basics', 'Practice day trades', 'Study longer-term entries'],
   experience: ['New to charts', 'Some chart practice', 'Regular practice'],

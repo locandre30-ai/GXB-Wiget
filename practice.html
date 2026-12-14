@@ -4,10 +4,10 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>GXB — ICC Practice Arena</title>
-  <link rel="stylesheet" href="./arena/market-art.css?v=arena-14a">
-  <link rel="stylesheet" href="./arena/academy-art.css?v=arena-14a">
-  <link rel="stylesheet" href="./arena/journey-art.css?v=arena-14a">
-  <link rel="stylesheet" href="./arena/guide-avatar.css?v=arena-14a">
+  <link rel="stylesheet" href="./arena/market-art.css?v=arena-14-r1">
+  <link rel="stylesheet" href="./arena/academy-art.css?v=arena-14-r1">
+  <link rel="stylesheet" href="./arena/journey-art.css?v=arena-14-r1">
+  <link rel="stylesheet" href="./arena/guide-avatar.css?v=arena-14-r1">
   <style>
     /* ==========================================================
       GXB — ICC Practice Arena
@@ -751,13 +751,14 @@
       location.hostname === "locandre30-ai.github.io" &&
       location.pathname.toLowerCase() === "/gxb-wiget/practice.html" &&
       new URLSearchParams(location.search).get("legacy") !== "1") {
-    location.replace(new URL("./arena.html?v=arena-14a", location.href));
+    location.replace(new URL("./arena.html?v=arena-14-r1", location.href));
   } else
   (async () => {
-    const { connectTraining, cleanState } = await import("./arena/training.mjs?v=arena-14a");
-    const { lessonTitles, lessonChapter, lessonRoute, recommendLesson, recommendationReason } = await import("./arena/practice-learning.mjs?v=arena-14a");
-    const { CHECK_INS, recordActivity, pressureQuestion, tutoringEvidence, latestCheckIn } = await import("./arena/activity.mjs?v=arena-14a");
-    const { GUIDE_NAME, DAILY_QUESTIONS, dailyApplications, academyDay, academyGrowth, reinforcementDrills, cleanIntroduction, introductionReply, bitcoinLessons, bitcoinReads, checkpointCues, cleanLearning, learningFocus, recordCheckpoint, recoveryQuestions } = await import("./arena/learning.mjs?v=arena-14a");
+    const { connectTraining, cleanState } = await import("./arena/training.mjs?v=arena-14-r1");
+    const { lessonTitles, lessonChapter, lessonRoute, recommendLesson, recommendationReason } = await import("./arena/practice-learning.mjs?v=arena-14-r1");
+    const { CHECK_INS, recordActivity, pressureQuestion, tutoringEvidence, latestCheckIn } = await import("./arena/activity.mjs?v=arena-14-r1");
+    const {exercise}=await import("./arena/adaptive.mjs?v=arena-14-r1");
+    const { GUIDE_NAME, DAILY_QUESTIONS, dailyApplications, academyDay, academyGrowth, reinforcementDrills, cleanIntroduction, introductionReply, bitcoinLessons, bitcoinReads, checkpointCues, cleanLearning, learningFocus, recordCheckpoint, recoveryQuestions } = await import("./arena/learning.mjs?v=arena-14-r1");
     "use strict";
     /* ==========================================================
       ICC Practice Arena engine
@@ -2944,7 +2945,7 @@ Stats: ${SES.correct}/${ROUNDS_PER_SESSION} correct · Total R ${SES.rTotal>0?"+
         const details=el('details');
         details.append(el('summary','Show a clue'),el('p',clue));
         if(needsPractice) details.append(el('p',chapter===1
-          ? 'Try tracing two peaks and two troughs with your cursor. Use the wick tips to compare each turning point with the one before it.'
+          ? 'Try tracing two peaks and two troughs with your cursor. Use the turning points to compare each turning point with the one before it.'
           : 'Before selecting an answer, try this check: '+recoveryQuestions[chapter][0]));
         details.ontoggle=()=>{if(details.open)usedHint=true;};
         support.append(details);
@@ -3225,7 +3226,9 @@ Stats: ${SES.correct}/${ROUNDS_PER_SESSION} correct · Total R ${SES.rTotal>0?"+
           home.append(el('p',lesson.intro),el('small',`Guided checkpoint ${round+1} of ${total} · synthetic teaching examples`,'checkpointLabel'));
           const scenario=variant===1?[1,0,2][round]:round;
           const questions=variant===1?replayPullbacks:variant===2?replayZones:lesson.questions;
-          const [prompt,answers,correct,why]=questions[scenario];
+          const generated=chapter===1 && attempts>=3 ? exercise(attempts+round+(key==='bitcoin'?90:0),(round+replay)%3,Number(replay>1)) : null;
+          if(generated)generated.chart.querySelector('strong').remove();
+          const [prompt,answers,correct,why]=generated?[generated.prompt,generated.choices,generated.choices.indexOf(generated.right),generated.why]:questions[scenario];
           const shift=replay ? (replay+scenario)%answers.length : 0;
           const choices=[...answers.slice(shift),...answers.slice(0,shift)];
           const card=el('section',undefined,'homeCard'),feedback=el('p','','missionFeedback');
@@ -3233,7 +3236,7 @@ Stats: ${SES.correct}/${ROUNDS_PER_SESSION} correct · Total R ${SES.rTotal>0?"+
           const guide=adaptiveChoices({market:key,chapter,question:scenario,checkpointIndex:round,total,prompt,answers:choices,correct:(correct-shift+answers.length)%answers.length,why,feedback,
             advance:()=>{round++;if(round<lesson.questions.length)draw();else if(dailyMode())showApplications(key,chapter,attempts,finish);else finish();},
             finished:round<lesson.questions.length-1?'Next checkpoint →':dailyMode()?'Next question →':'Finish skill →'});
-          card.append(checkpointLayout(skillChart(m,chapter,scenario,variant),guide,setupHelp(chapter,scenario)));
+          card.append(checkpointLayout(generated?.chart??skillChart(m,chapter,scenario,variant),guide,generated?null:setupHelp(chapter,scenario)));
           home.append(card);
         }
         function finish(){

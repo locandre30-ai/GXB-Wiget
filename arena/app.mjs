@@ -1,18 +1,18 @@
-import { storageLock } from './storage-lock.mjs?v=arena-14a';
-import { renderPortfolioLab } from './portfolio-lab.mjs?v=arena-14a';
-import { savePortfolioWeek } from './portfolio.mjs?v=arena-14a';
-import { academyDirectory, ambientReflection, renderStudySection, STUDY_SECTIONS } from './academy-library.mjs?v=arena-14a';
-import { recordActivity } from './activity.mjs?v=arena-14a';
-import { GUIDE_NAME, academyDay, academyGrowth, marketObservation, recordPaperDecision, reinforcementDrills } from './learning.mjs?v=arena-14a';
-import { setupNavigation } from './navigation.mjs?v=arena-14a';
-import { marketBrief, watchlist } from './market-watch.mjs?v=arena-14a';
-import { clearStudio, renderStudio } from './studio.mjs?v=arena-14a';
-import { DRILLS, exportBook, importBook, newProfile, openStore, PALETTES } from './store.mjs?v=arena-14a';
-import { lessonTitles as lessons, lessonChapter, lessonRoute, practiceMarket, recommendationReason } from './practice-learning.mjs?v=arena-14a';
-import { LocalIdentity } from './identity.mjs?v=arena-14a';
+import { storageLock } from './storage-lock.mjs?v=arena-14-r1';
+import { renderPortfolioLab } from './portfolio-lab.mjs?v=arena-14-r1';
+import { savePortfolioWeek } from './portfolio.mjs?v=arena-14-r1';
+import { academyDirectory, ambientReflection, renderStudySection, STUDY_SECTIONS } from './academy-library.mjs?v=arena-14-r1';
+import { recordActivity } from './activity.mjs?v=arena-14-r1';
+import { GUIDE_NAME, academyDay, academyGrowth, marketObservation, recordPaperDecision, reinforcementDrills } from './learning.mjs?v=arena-14-r1';
+import { setupNavigation } from './navigation.mjs?v=arena-14-r1';
+import { marketBrief, watchlist } from './market-watch.mjs?v=arena-14-r1';
+import { clearStudio, renderStudio } from './studio.mjs?v=arena-14-r1';
+import { DRILLS, exportBook, importBook, newProfile, openStore, PALETTES } from './store.mjs?v=arena-14-r1';
+import { lessonTitles as lessons, lessonChapter, lessonRoute, practiceMarket, recommendationReason } from './practice-learning.mjs?v=arena-14-r1';
+import { LocalIdentity } from './identity.mjs?v=arena-14-r1';
 
-import { journal } from './journal.mjs?v=arena-14a';
-import {search,pulse} from './founder.mjs?v=arena-14a'
+import { journal } from './journal.mjs?v=arena-14-r1';
+import {search,pulse} from './founder.mjs?v=arena-14-r1'
 search(()=>['gold','bitcoin'].flatMap(m=>lessons.map((l,i)=>[marketNames[m]+' · '+l, '#'+lessonRoute(m,i),'academy lessons'])))
 const workspace = document.querySelector('#workspace');
 function mountJournal(mode, parent) {
@@ -20,7 +20,7 @@ function mountJournal(mode, parent) {
   const root = node('div');
   parent.append(root);
   const tracks = ['gold', 'bitcoin'].map(m => [m, progressFor(activeProfile().state, m).count]);
-  journal(root, guest ? null : store.book.active, tracks, mode, activeProfile().name);
+  journal(root, guest ? null : store.book.active, tracks, mode, activeProfile().name, activeProfile().portfolio);
 }
 const navigation = document.querySelector('#navigation');
 const storageStatus = document.querySelector('#storage');
@@ -330,7 +330,7 @@ function renderTraining(view, market, lesson, focus, { reinforce = false, retry 
   if (reinforce) frame.dataset.reinforce = 'true';
   frame.retrySetup = retry;
   frame.title = view === 'academy' ? 'Academy lesson workspace' : 'Free Practice training';
-  frame.src = './practice.html?v=arena-14a&view=' + view;
+  frame.src = './practice.html?v=arena-14-r1&view=' + view;
   workspace.append(frame);
 }
 
@@ -743,7 +743,7 @@ function renderLearningActivity() {
   paint();
 }
 
-import {adaptive} from './adaptive.mjs?v=arena-14b'
+import {adaptive} from './adaptive.mjs?v=arena-14-r1'
 function renderAcademy() {
   const state = activeProfile().state;
   const [, page, target, mode, skill] = location.hash.split('/');
