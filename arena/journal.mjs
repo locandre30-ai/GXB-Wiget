@@ -78,15 +78,15 @@ export async function journal(root,profile,tracks,mode,profileName,portfolio={})
         <details><summary>Available capital · Wallet connection pending</summary>
         <p>Income and expenses · Pending</p><p>Financial obligations · Pending</p><p>Capital allocation · Pending</p></details>
         <h3>Recent financial activity</h3><div class="ja">${[...trades].sort((a,b)=>String(b.created).localeCompare(a.created)).slice(0,3).map(t=>go(t.symbol+' · '+bucket(t)+' · '+status(t),'edit/'+t.id)).join('')||'No trades logged'}</div>`:''}
-        ${graduate?`<p>${tracks.map(([m,n])=>m+' · '+n+'/7').join(' &nbsp; / &nbsp; ')} · ${trades.filter(t=>t.reviewed).length} trades reviewed</p>
-        <p>Mark a trend and its first pullback in Market Studio. Identify invalidation, then log a simulation or explain why you passed in a session reflection.</p>
+        ${graduate?`<p>${tracks.map(([m,n])=>({gold:'Gold',bitcoin:'Crypto',stocks:'Stocks & ETFs'})[m]+' '+n+'/7').join(' &nbsp; / &nbsp; ')} · ${trades.filter(t=>t.reviewed).length} trades reviewed</p>
+        <details><summary>Review lessons and next steps</summary><p>Mark a trend and its first pullback in Market Studio. Identify invalidation, then log a simulation or explain why you passed in a session reflection.</p>
         ${complete.map(([m])=>`<details><summary>${m} · Completed lessons</summary><div class="ja">${lessonTitles.map((name,i)=>link(name,lessonRoute(m,i))).join('')}</div></details>`).join('')}
         ${trades.filter(t=>t.lesson).slice(0,3).map(t=>`<p>${go(t.symbol,review(t.id),'')} · ${esc(t.lesson)}</p>`).join('')}`:''}
         <div class="ja">${pending.length?go('Reflect on '+pending[0].symbol,review(pending[0].id)):''}
         ${open.length?go('Review '+(due[0]??open[0]).symbol,review((due[0]??open[0]).id)):''}
         ${go('Prepare session','session')}${link('Market Studio','studio')}
         ${graduate?go('Start simulation','sim')+go('Create journal entry','quick'):tracks.some(([,count])=>count)?link('Review lesson',lessonRoute(market,0)):link('Explore Academy','academy')}
-        </div><small>Observation counts. No trade needed.</small></section>`
+        </div><small>Observation counts. No trade needed.</small>${graduate?'</details>':''}</section>`
       return
     }
     const [,page,id]=location.hash.split('/')

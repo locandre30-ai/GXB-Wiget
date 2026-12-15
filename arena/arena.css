@@ -375,3 +375,26 @@ a.academy-track-card:hover, .academy-directory-card:hover { border-color: var(--
 .studio-paper form[hidden]{display:none}
 .fund-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.portfolio-grid form[hidden]{display:none}
 .pulse textarea{background:#14233a;color:white;padding:10px;border:1px solid var(--border);border-radius:8px}.pulse a{overflow-wrap:anywhere}.dashboard-rail .pulse{grid-column:1/-1;min-width:0}
+
+.academy-heading {display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}
+.academy-heading h1 {margin:0}
+.academy-heading .button {font-size:.87rem;padding:9px 14px}
+.academy-welcome {display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);align-items:center;gap:6px 24px}
+.academy-welcome > :where(:not(.academy-quote)) {grid-column:1}
+.academy-welcome h2 {margin:0;text-wrap:balance}
+.academy-welcome .academy-quote {grid-column:2;grid-row:1 / span 3;text-align:right;text-wrap:balance;margin:0;padding:8px 0 8px 20px;border-left:1px solid var(--border)}
+.academy-directory > .journal:empty {display:none}
+.academy-directory > .journal {grid-column:-3/-1;margin:0;min-width:0;align-self:end}
+.academy-directory > .journal .panel {margin:0}
+.academy-directory > .journal h2 {font-size:1.12rem;color:var(--gold)}
+@media(max-width:900px){
+ .academy-directory > .journal {grid-column:1/-1}
+ .academy-welcome {gap:8px 14px}
+ .academy-welcome .academy-quote {grid-row:1;padding-left:12px}
+ .academy-welcome > :is(p,small) {grid-column:1/-1}
+}
+@media(max-width:480px){
+ .academy-heading .button {padding:7px 9px;font-size:.78rem}
+ .academy-welcome {grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+ .academy-welcome h2 {font-size:1.25rem}
+}

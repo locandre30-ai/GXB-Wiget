@@ -11,7 +11,7 @@ import { DRILLS, exportBook, importBook, newProfile, openStore, PALETTES } from 
 import { lessonTitles as lessons, lessonChapter, lessonRoute, practiceMarket, recommendationReason } from './practice-learning.mjs?v=academy-14-r3';
 import { LocalIdentity } from './identity.mjs?v=arena-14-r2';
 
-import { journal } from './journal.mjs?v=arena-14-r2';
+import { journal } from './journal.mjs?v=academy-14-r4';
 import {search,pulse} from './founder.mjs?v=academy-14-r3'
 search(()=>['gold','bitcoin','stocks'].flatMap(m=>lessons.map((l,i)=>[marketNames[m]+' · '+l, '#'+lessonRoute(m,i),'academy lessons'])))
 const workspace = document.querySelector('#workspace');
@@ -19,7 +19,7 @@ function mountJournal(mode, parent) {
   if (guest && mode !== 'journal') return;
   const root = node('div');
   parent.append(root);
-  const tracks = ['gold', 'bitcoin'].map(m => [m, progressFor(activeProfile().state, m).count]);
+  const tracks = (mode === 'academy' ? ['gold', 'bitcoin', 'stocks'] : ['gold', 'bitcoin']).map(m => [m, progressFor(activeProfile().state, m).count]);
   journal(root, guest ? null : store.book.active, tracks, mode, activeProfile().name, activeProfile().portfolio);
 }
 const navigation = document.querySelector('#navigation');
@@ -747,8 +747,12 @@ function renderAcademy() {
   const state = activeProfile().state;
   const [, page, target, mode, skill] = location.hash.split('/');
 
-  if (!page) mountJournal('academy', workspace);
-  if (!page) workspace.append(link('Learn About Asue', 'https://asue.whoiskingdarius.com/asue/#learn'));
+  if (!page) {
+    const title = workspace.querySelector('h1');
+    const row = node('div', undefined, 'academy-heading');
+    title.before(row);
+    row.append(title, link('Learn About ASUE', 'https://asue.whoiskingdarius.com/asue/#learn'));
+  }
   if (Object.hasOwn(STUDY_SECTIONS, page)) {
     if (guest) workspace.append(node('p', 'Guest study stays in this tab. Create a local profile before closing it to keep your library.', 'notice'),
       link('Create or switch profile', '#entrance'));
@@ -807,7 +811,9 @@ function renderAcademy() {
     grid.append(card);
   }
   journeys.append(grid);
-  workspace.append(intro, journeys, academyDirectory());
+  const directory = academyDirectory();
+  workspace.append(intro, journeys, directory);
+  if (!guest) mountJournal('academy', directory);
 }
 
 function renderPractice() {
