@@ -780,20 +780,12 @@ function renderAcademy() {
     return;
   }
 
-  const intro = node('section', undefined, 'panel academy-welcome');
+  const intro = node('section', undefined, 'academy-welcome');
   intro.append(node('h2', 'Knowledge before capital.'),
     ambientReflection(activeProfile().study.customReflections),
     node('p', 'Explore the markets. Develop your understanding. Move with intention.'));
   const growth = academyGrowth(state.learning);
   intro.append(node('small', growth.level + ' · ' + growth.days + ' Academy days logged'));
-  if (growth.days) {
-    const recentReports = state.learning.daily.slice(-7);
-    const independent = recentReports.reduce((total, report) => total + report.independent, 0);
-    const total = recentReports.reduce((count, report) => count + (report.total ?? 3), 0);
-    intro.append(node('p', independent + ' of ' + total +
-      ' first answers correct without a hint across your last ' + recentReports.length +
-      (recentReports.length === 1 ? ' Academy day.' : ' Academy days.')));
-  }
   const journeys = node('section', undefined, 'academy-journeys');
   journeys.append(node('h2', 'Market Journeys'));
   const grid = node('div', undefined, 'academy-track-grid');
@@ -813,7 +805,52 @@ function renderAcademy() {
   journeys.append(grid);
   const directory = academyDirectory();
   workspace.append(intro, journeys, directory);
-  if (!guest) mountJournal('academy', directory);
+  directory.append(graduateWidget(state, tracks));
+}
+
+function graduateWidget(state, tracks) {
+  const widget = node('section', undefined, 'panel graduate-widget');
+  const header = node('div', undefined, 'graduate-header');
+  header.append(node('h2', 'Graduate Development'));
+  const markets = node('div', undefined, 'graduate-markets');
+  for (const [id, title] of tracks) {
+    const { count } = progressFor(state, id);
+    const entry = link('', '#academy/' + id, 'graduate-market');
+    const bar = node('span', undefined, 'graduate-bar');
+    bar.setAttribute('aria-hidden', 'true');
+    const fill = node('span');
+    fill.style.width = (count / 7 * 100) + '%';
+    bar.append(fill);
+    entry.append(node('strong', title), node('small', count + '/7'), bar);
+    markets.append(entry);
+  }
+  widget.append(header, markets);
+  const reports = [...state.learning.daily].reverse();
+  if (!reports.length) {
+    widget.append(node('small', 'No Academy reports yet.'));
+    return widget;
+  }
+  const picker = node('select');
+  picker.setAttribute('aria-label', 'Academy reports');
+  for (const report of reports) {
+    const date = new Date(report.day + 'T12:00:00').toLocaleDateString('en-US',
+      { month: 'short', day: 'numeric', year: 'numeric' });
+    picker.add(new Option((report === reports[0] ? 'Latest · ' : '') + date, report.day));
+  }
+  const summary = node('div', undefined, 'graduate-summary');
+  summary.setAttribute('aria-live','polite');
+  function showReport() {
+    const report = reports[picker.selectedIndex];
+    summary.replaceChildren(
+      link(marketNames[report.market] + ' · ' + lessons[report.chapter],
+        '#' + lessonRoute(report.market, report.chapter), 'graduate-lesson'),
+      node('small', report.independent + ' of ' + (report.total ?? 3) + ' correct on the first try without hints'));
+  }
+  header.append(picker);
+  widget.append(summary);
+  picker.onchange = showReport;
+  showReport();
+  return widget;
 }
 
 function renderPractice() {
