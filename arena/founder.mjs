@@ -39,7 +39,7 @@ export function pulse(id,symbols){
  panel.className='panel stack pulse'
  panel.innerHTML='<h2>Market Pulse</h2><select aria-label="Instrument"></select><select aria-label="Chart range"></select><button>Load TradingView chart</button><div></div><small>Blank chart or spinner? Quote unavailable. Open TradingView for the market clock and session. Historical range · treat quotes as delayed unless marked real-time.</small><input type="number" aria-label="Price target" placeholder="Price target"><textarea aria-label="Market notes" placeholder="Market notes"></textarea><button>Save on this browser</button><small></small>'
  const [,ticker,range,load,slot,,target,notes,save,status]=panel.children
- for(const s of new Set(['OANDA:XAUUSD','OANDA:XAGUSD','SP:SPX','NASDAQ:NDX','DJ:DJI','COINBASE:BTCUSD','COINBASE:ETHUSD','NASDAQ:AAPL',...symbols]))ticker.add(new Option(s,s))
+ for(const s of new Set(['OANDA:XAUUSD','OANDA:XAGUSD','SP:SPX','NASDAQ:NDX','DJ:DJI','COINBASE:BTCUSD','COINBASE:ETHUSD','NASDAQ:AAPL','NASDAQ:NVDA',...symbols]))ticker.add(new Option(s,s))
  for(const r of ['1D','1M','3M','12M','60M'])range.add(new Option(r,r))
  const key=()=>JSON.stringify(['pulse',id,ticker.value])
  load.onclick=()=>{

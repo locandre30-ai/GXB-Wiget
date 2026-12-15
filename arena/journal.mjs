@@ -280,3 +280,28 @@ function editor(body,record,page,sessions,trades,save,refresh){
     }catch(error){form.querySelector('em[role]').textContent=error.message;button.disabled=false}
   }
 }
+
+export async function financialSnapshot(profile) {
+  const store = await journalStore(profile, false)
+  const trades = store.records.filter(t => !t.sessionRecord)
+  const live = trades.filter(t => bucket(t) === 'Live')
+  const investments = live.filter(t => t.activity === activities[2])
+  const trading = live.filter(t => t.activity !== activities[2])
+  function summarize(list) {
+    const exits = list.map(ledger).filter(l => l.exited)
+    return {
+      value: !exits.length ? '—' : exits.some(l => l.net == null) ? 'Incomplete' :
+        money(exits.reduce((sum,l) => sum + l.net,0n)),
+      open: list.filter(active).length,
+      count: exits.length,
+      entries: [...list].sort((a,b)=>Number(active(b))-Number(active(a)) || String(b.created).localeCompare(a.created)).slice(0,8)
+        .map(t=>({label:[t.symbol,status(t),ledger(t).exited?money(ledger(t).net):''].filter(Boolean).join(' · '),href:'#journal/edit/'+t.id}))
+    }
+  }
+  return {
+    portfolio: summarize(investments), trading: summarize(trading),
+    activity: [...trades].sort((a,b)=>String(b.created).localeCompare(a.created)).slice(0,6)
+      .map(t=>({label:[t.symbol,bucket(t),status(t)].join(' · '),href:'#journal/edit/'+t.id})),
+    verified: store.lastBackup?.at
+  }
+}

@@ -11,8 +11,9 @@ import { DRILLS, exportBook, importBook, newProfile, openStore, PALETTES } from 
 import { lessonTitles as lessons, lessonChapter, lessonRoute, practiceMarket, recommendationReason } from './practice-learning.mjs?v=academy-14-r3';
 import { LocalIdentity } from './identity.mjs?v=arena-14-r2';
 
-import { journal } from './journal.mjs?v=academy-14-r4';
-import {search,pulse} from './founder.mjs?v=academy-14-r3'
+import { journal } from './journal.mjs?v=command-14-r1';
+import {search} from './founder.mjs?v=command-14-r1'
+import {command} from './command.mjs?v=command-14-r1'
 search(()=>['gold','bitcoin','stocks'].flatMap(m=>lessons.map((l,i)=>[marketNames[m]+' · '+l, '#'+lessonRoute(m,i),'academy lessons'])))
 const workspace = document.querySelector('#workspace');
 function mountJournal(mode, parent) {
@@ -585,11 +586,6 @@ function renderHome() {
   const state = profile.state;
   const track = state.journey.market ?? 'gold';
   const progress = progressFor(state, track);
-  const heading = node('section', undefined, 'welcome');
-  heading.append(node('h2', 'Welcome' + (guest ? ', Guest.' : ' back, ' + profile.name + '.')),
-    node('p', (profile.experience === 'experienced' ? 'Independent Practice' : 'Guided Learning') +
-      ' · Focus: ' + (state.draft ? state.draft.focus : marketNames[profile.market])));
-  if (profile.origin === 'legacy-device') heading.append(node('small', 'Imported device history · Original trader was not recorded.'));
   const metrics = node('section', undefined, 'metrics');
   metrics.setAttribute('aria-label', 'Training metrics');
   metrics.append(metric('Academy progress', progress.count + ' / 7', marketNames[track] + ' track'),
@@ -635,23 +631,9 @@ function renderHome() {
   for (const [label, href] of [['Open Market Studio', '#studio'], ['Review recorded performance', '#performance'], ['Open Portfolio Lab', '#portfolio']]) {
     actions.append(link(label, href, 'button mobile-extra'));
   }
-  const columns = node('div', undefined, 'two workspace-columns');
-  columns.append(actions, recent(state));
-  const training = node('div', undefined, 'dashboard-main');
-  markets.classList.add('dashboard-markets');
-  heading.append(node('strong',[
-    'I give a good decision the time it needs.',
-    'I protect my capital by respecting my limits.',
-    'I check my numbers before I commit.',
-    'I can let an opportunity pass in peace.',
-    'I choose my risk before I enter.',
-    'My attention is capital. I spend it with intention.',
-    'I learn from each result without chasing the next.'
-  ][new Date().getDay()], 'intention'))
-  training.append(heading);
-  mountJournal('home', training);
-  training.append(mobileDisclosure('Training metrics', metrics, 'dashboard-metrics'), markets, columns);
-  const rail = node('aside', undefined, 'dashboard-rail');
+  const training = node('div',undefined,'stack');
+  training.append(actions, mobileDisclosure('Training metrics',metrics,'dashboard-metrics'),recent(state));
+  const tools = node('div',undefined,'stack');
   const title = marketNames[profile.market];
   const watch = watchlist(profile, title, async (market, symbols) => {
     if (!await updateProfile(selected => { selected.watch[market] = symbols; })) return false;
@@ -659,11 +641,11 @@ function renderHome() {
     tickers.textContent = tickerPreview(symbols);
     return true;
   });
-  rail.append(pulse(guest?null:store.book.active,Object.values(profile.watch).flat()),mobileDisclosure('Market Watchlist', watch, 'dashboard-watch'),
-    mobileDisclosure('Market Assistant', marketBrief(profile, title, () => activeProfile().watch[profile.market]), 'dashboard-assistant'));
-  const dashboard = node('div', undefined, 'dashboard');
-  dashboard.append(training, rail);
-  workspace.append(dashboard);
+  tools.append(markets, watch, mobileDisclosure('Market Assistant', marketBrief(profile, title, () => activeProfile().watch[profile.market]), 'dashboard-assistant'));
+  const root = node('div');
+  workspace.querySelector('h1').replaceWith(root);
+  command(root,profile,guest?null:store.book.active,training,tools);
+  if (profile.origin==='legacy-device') root.append(node('small','Imported device history · Original trader was not recorded.'));
 }
 
 function renderLearningActivity() {
