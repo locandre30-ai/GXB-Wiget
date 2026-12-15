@@ -215,8 +215,8 @@ main > .panel + .panel { margin-top: 12px; }
 }
 .nav-row a { gap: 6px; padding-inline: 8px; }
 
-.academy-welcome { margin: 22px 0 30px; }
-.academy-welcome h2 { font-size: clamp(1.4rem, 2.8vw, 2.25rem); color: var(--gold); }
+.academy-welcome { margin: 4px 0 26px; }
+.academy-welcome h1 { font-size: clamp(1.4rem, 2.8vw, 2.25rem); color: var(--gold); }
 .academy-welcome p { margin-bottom: 0; }
 .academy-journeys, .academy-directory { margin-bottom: 16px; }
 .academy-track-grid, .academy-directory { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; }
@@ -377,35 +377,35 @@ a.academy-track-card:hover, .academy-directory-card:hover { border-color: var(--
 .pulse textarea{background:#14233a;color:white;padding:10px;border:1px solid var(--border);border-radius:8px}.pulse a{overflow-wrap:anywhere}.dashboard-rail .pulse{grid-column:1/-1;min-width:0}
 
 .academy-heading {display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}
-.academy-heading h1 {margin:0}
+.academy-heading > span,.graduate-header small {color:var(--gold);text-transform:uppercase;letter-spacing:.16em;font-size:.74rem;font-weight:700}
 .academy-heading .button {font-size:.87rem;padding:9px 14px}
-.academy-welcome {display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center;gap:6px 24px}
+.academy-welcome {display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:7px 18px}
 .academy-welcome > :where(:not(.academy-quote)) {grid-column:1}
-.academy-welcome h2 {margin:0;text-wrap:balance}
-.academy-welcome .academy-quote {grid-column:2;grid-row:1 / span 3;text-align:right;text-wrap:balance;margin:0;font-size:clamp(1.4rem,2.4vw,2.15rem);line-height:1.25}
-.graduate-widget {grid-column:-3/-1;display:grid;gap:15px;align-content:center;min-width:0}
-.graduate-header,.graduate-summary {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.graduate-header h2 {font-size:1.12rem;margin:0;color:var(--gold)}
-.graduate-header select {width:auto;max-width:100%;min-height:36px;padding:5px 8px;font-size:.85rem}
-.graduate-markets {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
-.graduate-market {display:flex;align-items:baseline;justify-content:space-between;gap:6px;flex-wrap:wrap;color:var(--ink);font-size:.92rem;text-decoration:none}
-.graduate-market:hover,.graduate-lesson {color:var(--gold)}
-.graduate-bar {width:100%;height:5px;background:var(--border);border-radius:6px;overflow:hidden}
+.academy-welcome h1 {margin:0;text-wrap:balance}
+.academy-welcome .academy-quote {grid-column:2;grid-row:1/span 3;text-align:center;text-wrap:balance;margin:0 12% 0 0;font-size:clamp(1.35rem,2.1vw,2rem);line-height:1.3}
+.graduate-widget {grid-column:3;grid-row:1/span 2;display:grid;gap:13px;align-content:start;min-width:0;background:linear-gradient(150deg,#202e43,#101a2a 75%);border-top:3px solid var(--gold);padding:18px}
+.graduate-header h2 {font-size:1.2rem;margin:4px 0 0}
+.graduate-widget select {width:100%;min-width:0;min-height:38px;padding:6px 10px;font-size:.86rem}
+.graduate-markets,.graduate-summary {display:grid;gap:7px}
+.graduate-market {display:grid;grid-template-columns:1fr auto auto;gap:5px 10px;align-items:center;color:var(--ink);text-decoration:none;font-size:.9rem;border:1px solid #455671;background:#101b2e;padding:8px 12px;border-radius:9px}
+.graduate-market:hover,.graduate-market:focus-visible,.graduate-lesson:hover {border-color:var(--gold);background:#223452}
+.graduate-arrow {grid-area:1/3/3/4;color:var(--gold);font-size:1.2rem}
+.graduate-bar {grid-column:1/3;height:4px;background:#34465e;border-radius:6px;overflow:hidden}
 .graduate-bar span {display:block;height:100%;background:var(--gold)}
-.graduate-lesson {font-size:.9rem;text-underline-offset:3px}
-@media(max-width:1000px){
- .graduate-widget {grid-column:1/-1}
+.graduate-summary strong {font-size:.92rem}
+.graduate-summary .graduate-lesson {border-color:var(--gold);color:var(--gold);text-align:center;font-size:.88rem}
+@media(max-width:1050px){
+ .academy-directory {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .graduate-widget {grid-column:1/-1;grid-row:auto;width:min(100%,480px);justify-self:end}
 }
 @media(max-width:900px){
  .academy-welcome {gap:8px 14px}
- .academy-welcome .academy-quote {grid-row:1;font-size:clamp(1.2rem,3.3vw,1.65rem)}
+ .academy-welcome .academy-quote {grid-row:1;margin:0;font-size:clamp(1.12rem,3.3vw,1.65rem)}
  .academy-welcome > :is(p,small) {grid-column:1/-1}
 }
-@media(max-width:560px){
- .graduate-markets {grid-template-columns:1fr;gap:10px}
- .graduate-market {display:grid;grid-template-columns: minmax(0,1.55fr) minmax(0,1fr) auto;align-items:center;gap:10px;font-size:.85rem}
- .graduate-bar {grid-area:1/2}
+@media(max-width:600px){
+ .academy-directory {grid-template-columns:minmax(0,1fr)}
+ .graduate-widget {width:100%}
  .academy-heading .button {padding:7px 9px;font-size:.78rem}
- .academy-welcome {grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
- .academy-welcome h2 {font-size:1.25rem}
+ .academy-welcome h1 {font-size:1.3rem}
 }

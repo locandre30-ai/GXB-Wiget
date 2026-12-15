@@ -60,19 +60,9 @@ export function academyDirectory() {
 
 export function ambientReflection(custom) {
   const reflections = [...REFLECTIONS, ...custom];
-  let index = Math.max(0, reflections.findIndex(item => item.text === 'I observe before I act.'));
-  const quote = el('blockquote', reflections[index].text, 'academy-quote');
-  const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  function tick() {
-    if (!quote.isConnected) return;
-    if (!motion.matches && !document.hidden) {
-      index = (index + 1) % reflections.length;
-      quote.textContent = reflections[index].text;
-    }
-    setTimeout(tick, 14000);
-  }
-  setTimeout(tick, 14000);
-  return quote;
+  const today = new Date();
+  const day = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) / 86400000;
+  return el('blockquote', reflections[day % reflections.length].text, 'academy-quote');
 }
 
 export function renderStudySection(section, target, getStudy, save) {

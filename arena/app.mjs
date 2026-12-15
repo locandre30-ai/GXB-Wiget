@@ -1,7 +1,7 @@
 import { storageLock } from './storage-lock.mjs?v=arena-14-r2';
 import { renderPortfolioLab } from './portfolio-lab.mjs?v=arena-14-r2';
 import { savePortfolioWeek } from './portfolio.mjs?v=arena-14-r2';
-import { academyDirectory, ambientReflection, renderStudySection, STUDY_SECTIONS } from './academy-library.mjs?v=arena-14-r2';
+import { academyDirectory, ambientReflection, renderStudySection, STUDY_SECTIONS } from './academy-library.mjs?v=academy-14-r6';
 import { recordActivity } from './activity.mjs?v=arena-14-r2';
 import { GUIDE_NAME, academyDay, academyGrowth, marketObservation, recordPaperDecision, reinforcementDrills } from './learning.mjs?v=academy-14-r3';
 import { setupNavigation } from './navigation.mjs?v=arena-14-r2';
@@ -750,8 +750,8 @@ function renderAcademy() {
   if (!page) {
     const title = workspace.querySelector('h1');
     const row = node('div', undefined, 'academy-heading');
-    title.before(row);
-    row.append(title, link('Learn About ASUE', 'https://asue.whoiskingdarius.com/asue/#learn'));
+    title.replaceWith(row);
+    row.append(node('span','Academy'), link('Learn About ASUE', 'https://asue.whoiskingdarius.com/asue/#learn'));
   }
   if (Object.hasOwn(STUDY_SECTIONS, page)) {
     if (guest) workspace.append(node('p', 'Guest study stays in this tab. Create a local profile before closing it to keep your library.', 'notice'),
@@ -781,7 +781,7 @@ function renderAcademy() {
   }
 
   const intro = node('section', undefined, 'academy-welcome');
-  intro.append(node('h2', 'Knowledge before capital.'),
+  intro.append(node('h1', 'Knowledge before capital.'),
     ambientReflection(activeProfile().study.customReflections),
     node('p', 'Explore the markets. Develop your understanding. Move with intention.'));
   const growth = academyGrowth(state.learning);
@@ -811,7 +811,7 @@ function renderAcademy() {
 function graduateWidget(state, tracks) {
   const widget = node('section', undefined, 'panel graduate-widget');
   const header = node('div', undefined, 'graduate-header');
-  header.append(node('h2', 'Graduate Development'));
+  header.append(node('small', 'Progress report'), node('h2', 'Graduate Development'));
   const markets = node('div', undefined, 'graduate-markets');
   for (const [id, title] of tracks) {
     const { count } = progressFor(state, id);
@@ -822,6 +822,8 @@ function graduateWidget(state, tracks) {
     fill.style.width = (count / 7 * 100) + '%';
     bar.append(fill);
     entry.append(node('strong', title), node('small', count + '/7'), bar);
+    entry.setAttribute('aria-label', 'Explore ' + title + ' journey, ' + count + ' of 7 lessons complete');
+    entry.append(node('span','→','graduate-arrow'));
     markets.append(entry);
   }
   widget.append(header, markets);
@@ -842,12 +844,11 @@ function graduateWidget(state, tracks) {
   function showReport() {
     const report = reports[picker.selectedIndex];
     summary.replaceChildren(
-      link(marketNames[report.market] + ' · ' + lessons[report.chapter],
-        '#' + lessonRoute(report.market, report.chapter), 'graduate-lesson'),
-      node('small', report.independent + ' of ' + (report.total ?? 3) + ' correct on the first try without hints'));
+      node('strong', marketNames[report.market] + ' · ' + lessons[report.chapter]),
+      node('small', report.independent + ' of ' + (report.total ?? 3) + ' correct on the first try without hints'),
+      link('Review lesson →', '#' + lessonRoute(report.market, report.chapter), 'button graduate-lesson'));
   }
-  header.append(picker);
-  widget.append(summary);
+  widget.append(picker, summary);
   picker.onchange = showReport;
   showReport();
   return widget;
