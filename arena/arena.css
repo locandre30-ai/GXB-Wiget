@@ -379,11 +379,21 @@ a.academy-track-card:hover, .academy-directory-card:hover { border-color: var(--
 body:has(.academy-heading) {display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
 body:has(.academy-heading) .layout {flex:1}
 body:has(.academy-heading) footer {border:0;font-size:.84rem;padding-block:12px 18px}
-main:has(.academy-heading) {position:relative;isolation:isolate}
-main:has(.academy-heading)::before {content:"";position:absolute;inset:0 0 auto;height:clamp(315px,27vw,480px);z-index:-1;background:
- linear-gradient(180deg,transparent 44%,var(--background) 99%),
+body:has(.academy-heading) {position:relative}
+body:has(.academy-heading) footer {position:absolute;bottom:0;inset-inline:0;background:linear-gradient(transparent,#04101edb);color:#e8f0fb;text-shadow:0 1px 4px #021126}
+main:has(.academy-heading) {position:relative;isolation:isolate;--sky:clamp(315px,27vw,480px);padding-bottom:clamp(112px,10vw,190px)}
+main:has(.academy-heading)::before,main:has(.academy-heading)::after {content:"";position:absolute;pointer-events:none;inset:0}
+main:has(.academy-heading)::before {height:var(--sky);z-index:-1;background:
  linear-gradient(90deg,rgba(8,19,36,.72),rgba(8,19,36,.55) 62%,rgba(8,19,36,.08)),
- url("./academy-harbour.webp") right center/cover no-repeat}
+ url("./academy-harbour.webp") right center/cover no-repeat;
+ mask-image:linear-gradient(#000 75%,transparent 100%)}
+main:has(.academy-heading)::after {top:calc(var(--sky)*.71);z-index:-2;background:
+ linear-gradient(180deg,#06193255,transparent 80%),
+ url("./academy-water.webp") 85% top/cover no-repeat}
+main:has(.academy-heading) .academy-directory-card {background:linear-gradient(120deg,#09192dde,#0b203581);border-color:#7394ad69;text-shadow:0 1px 4px #051425}
+main:has(.academy-heading) .academy-directory-card:hover {border-color:var(--gold)}
+main:has(.academy-heading) .academy-track-card {background-color:#0b192bc9}
+main:has(.academy-heading) .graduate-widget {background:linear-gradient(115deg,#101f34f2,#0c1a2ec7);text-shadow:0 1px 3px #04111e}
 .academy-heading {position:absolute;top:clamp(14px,3vw,32px);right:clamp(14px,3vw,32px)}
 .academy-heading .button {background:#101b2ed9}
 .academy-welcome,.academy-journeys>h2 {text-shadow:0 2px 8px #071324}
@@ -413,7 +423,9 @@ main:has(.academy-heading)::before {content:"";position:absolute;inset:0 0 auto;
 @media(max-width:900px){
  .academy-welcome {gap:8px 14px;padding-right:0;margin-bottom:40px}
  .academy-heading {position:static;text-align:right;margin-bottom:6px}
- main:has(.academy-heading)::before {height:370px;background-position:center,center,87% center;box-shadow:inset 0 155px 110px -40px #08172aa6}
+ main:has(.academy-heading) {--sky:370px;padding-bottom:145px}
+ main:has(.academy-heading)::after {background-position:center,83% top}
+ main:has(.academy-heading)::before {background-position:center,87% center;box-shadow:inset 0 155px 110px -40px #08172aa6}
  .academy-welcome .academy-quote {grid-row:1;margin:0;font-size:clamp(1.12rem,3.3vw,1.65rem)}
  .academy-welcome > :is(p,small) {grid-column:1/-1}
 }
