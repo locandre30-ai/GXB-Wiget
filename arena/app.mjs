@@ -751,7 +751,7 @@ function renderAcademy() {
     const title = workspace.querySelector('h1');
     const row = node('div', undefined, 'academy-heading');
     title.replaceWith(row);
-    row.append(node('span','Academy'), link('Learn About ASUE', 'https://asue.whoiskingdarius.com/asue/#learn'));
+    row.append(link('Learn About ASUE', 'https://asue.whoiskingdarius.com/asue/#learn'));
   }
   if (Object.hasOwn(STUDY_SECTIONS, page)) {
     if (guest) workspace.append(node('p', 'Guest study stays in this tab. Create a local profile before closing it to keep your library.', 'notice'),
