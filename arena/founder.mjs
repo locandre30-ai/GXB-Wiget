@@ -10,8 +10,8 @@ export function search(lessons){
    ['Trade planning · Risk calculator & position sizing','#journal/new','trade planning plan a trade calculate risk calculations size stop loss reward how much to buy'],
    ['Trading Journal','#journal','log diary trades'],
    ['Encrypted backups','#journal/backups','backup restore recovery verify export'],
-   ['Portfolio Lab','#portfolio','paper account funds deposits'],
-   ['Market Studio','#studio','chart replay practice simulation'],
+   ['Portfolio Lab','#portfolio','paper account funds deposits practice trading market studio'],
+   ['Market Studio · Standalone replay','#studio/replay','chart csv practice simulation'],
    ['Academy','#academy','study education'],['Performance','#performance','statistics results'],
    ['Settings','#settings','profiles preferences'],['ASUE',document.querySelector('.arena-asue').href,'assistant'],
    ['Command Center','#home','market pulse watchlist'],...lessons()]){

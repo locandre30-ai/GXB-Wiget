@@ -1,5 +1,5 @@
 import { accountTotals, portfolioReplay } from './portfolio.mjs?v=arena-14-r2';
-import { CURRENT_WEEK_VERSION, practiceDay, practiceWeek, revealPracticeOpening, WEEK_GOAL } from './studio-week.mjs?v=arena-14-r2';
+import { CURRENT_WEEK_VERSION, practiceDay, practiceWeek, revealPracticeOpening } from './studio-week.mjs?v=arena-14-r2';
 import { createReplay, datasetId, displayIntervals, parseReplayFile } from './replay.mjs?v=arena-14-r2';
 
 const MAX_BYTES = 20 * 1024 * 1024;
@@ -163,8 +163,7 @@ function paperPanel(commit, wait, getState, pause) {
   card.append(element('h2', 'Paper order'));
   const form = element('form', undefined, 'stack');
   const fields = element('div', undefined, 'two');
-  const side = options([['long', 'Buy / Long'], ['short', 'Sell / Short']]);
-  fields.append(field('Direction', side));
+  let side = 'long'
   const advanced = element('details');
   advanced.append(element('summary', 'Fees and slippage'));
   const inputs = {};
@@ -182,33 +181,49 @@ function paperPanel(commit, wait, getState, pause) {
     const location = key === 'fee' || key === 'slippage' ? advanced : fields;
     location.append(field(label, input));
   }
+  const initial = getState()
+  if (initial.paper.funding !== null && initial.paper.funding < initial.latest.close) {
+    inputs.quantity.value = '0.01'
+  }
   const quick = element('div', undefined, 'studio-quick');
   const buy = element('button', 'Buy / Long', 'studio-buy');
-  const hold = element('button', 'Hold / Wait');
+
   const sell = element('button', 'Sell / Short', 'studio-sell');
-  for (const button of [buy, hold, sell]) button.type = 'button';
-  quick.append(buy, hold, sell);
+  for (const button of [buy, sell]) button.type = 'button';
+  quick.append(buy, sell)
+  buy.setAttribute('aria-pressed','true')
+  sell.setAttribute('aria-pressed','false')
   function prepare(direction) {
     pause();
     const state = getState();
     const { high, low, close } = state.latest;
     const distance = Math.min(close * .2, Math.max(high - low, close * .002));
     const sign = direction === 'long' ? 1 : -1;
-    side.value = direction;
+    side = direction
+    buy.setAttribute('aria-pressed',String(side==='long'))
+    sell.setAttribute('aria-pressed',String(side==='short'))
     const price = value => state.metadata.practiceWeek ? value.toFixed(2) : String(Number(value.toPrecision(10)));
     inputs.stop.value = price(close - sign * distance);
     inputs.target.value = price(close + sign * 2 * distance);
-    estimate();submit.focus();
+    estimate();inputs.quantity.focus();
   }
   buy.onclick = () => prepare('long');
   sell.onclick = () => prepare('short');
-  hold.onclick = wait;
+
   const submit = element('button', 'Queue paper entry');
   submit.type = 'submit';
   const risk=element('small')
   function estimate(){
     const state=getState()
+    const capital=state.paper.funding===null ? null : state.paper.funding+state.paper.realized
+    const exposure=state.latest.close*inputs.quantity.valueAsNumber
     const loss=Math.abs(state.latest.close-inputs.stop.valueAsNumber)*inputs.quantity.valueAsNumber+2*inputs.fee.valueAsNumber
+    if(capital>0 && state.metadata.practiceWeek && exposure>0){
+      risk.textContent='Exposure $'+exposure.toFixed(2)+' · '+(100*exposure/capital).toFixed(1)+'% of paper cash. '+
+        (exposure+2*inputs.fee.valueAsNumber>capital?'Size exceeds cash. Reduce units. ': '')+
+        (Number.isFinite(loss)?'Estimated risk $'+loss.toFixed(2)+' ('+(loss*100/capital).toFixed(2)+'%) including fees. Gaps and slippage can increase loss.':'Set a stop to estimate risk.')
+      return
+    }
     risk.textContent=state.metadata.practiceWeek&&Number.isFinite(loss)?'Estimated paper risk at last close · $'+loss.toFixed(2)+' including fees. Gaps and slippage may increase loss.':'Automatic risk estimate requires a practice instrument and stop.'
   }
   form.oninput=estimate
@@ -229,28 +244,35 @@ function paperPanel(commit, wait, getState, pause) {
   };
   form.onsubmit = event => {
     event.preventDefault();
-    run({ type: 'entry', side: side.value, ...Object.fromEntries(Object.entries(inputs).map(([key, input]) => [key, input.valueAsNumber])) });
+    run({ type: 'entry', side, ...Object.fromEntries(Object.entries(inputs).map(([key, input]) => [key, input.valueAsNumber])) });
   };
   cancel.onclick = () => run({ type: 'cancel' });
   exit.onclick = () => run({ type: 'exit' });
   const trades = element('details');
   trades.append(element('summary', 'Paper trade history'), history);
-  card.append(risk, summary, actions, status, form, trades);
+  const fill=element('button','Advance to next open →','primary')
+  fill.type='button'
+  fill.onclick=wait
+  card.append(summary, actions, status, fill, form, trades)
+  form.insertBefore(risk,submit)
   return {
     card,
     setLevel(key, price) { inputs[key].value = String(price);estimate(); },
     paint(paper, ended) {
       estimate();
       if(paper.position)risk.textContent='Committed · Stop '+formatPrice(paper.position.stop)+' · Target '+formatPrice(paper.position.target)
-      form.hidden=Boolean(paper.pending||paper.position)
+      fill.hidden=ended||!paper.pending
+      form.hidden=Boolean(paper.pending||paper.position||ended)
+      if(paper.position)summary.after(risk)
+      else if(!form.contains(risk))form.insertBefore(risk,submit)
       submit.disabled = buy.disabled = sell.disabled = ended || Boolean(paper.pending || paper.position);
-      hold.disabled = ended;
+
       cancel.hidden = !paper.pending;
       exit.hidden = ended || !paper.position || Boolean(paper.pending);
       status.textContent = paper.message;
-      const state = paper.position ? paper.position.side + ' · ' + paper.position.quantity + ' units at ' + formatPrice(paper.position.entry) :
+      const state = paper.position ? paper.position.side + ' · ' + paper.position.quantity + (paper.position.quantity===1?' unit at ':' units at ') + formatPrice(paper.position.entry) :
         paper.pending ? 'Entry pending' : 'No open position';
-      summary.textContent = state + ' · Studio realized P/L ' + formatPrice(paper.realized) +
+      summary.textContent = state + ' · Realized P/L ' + formatPrice(paper.realized) +
         (paper.marked === null ? '' : ' · Marked P/L ' + formatPrice(paper.marked));
       history.replaceChildren(element('h3', 'Closed paper trades · ' + paper.closed.length));
       for (const trade of paper.closed.slice(-10).reverse()) {
@@ -362,7 +384,7 @@ function replayPanel(host, replay, observe, linked) {
   const feedback = element('p');
   feedback.setAttribute('role', 'status');
   const paper = paperPanel(async command => {
-    if (saving || blocked) return;
+    if (saving || blocked) throw Error('Order not submitted. Wait for the save or reopen your account.');
     if (linked && lastWeekBar(replay.snapshot()) && command.type !== 'cancel') throw new Error('Settle the week at the final revealed close.');
     pause();
     replay.order(command);
@@ -384,21 +406,31 @@ function replayPanel(host, replay, observe, linked) {
       feedback.textContent = error.message + ' Reopen Market Studio to resume the last saved state.';
     } finally { saving = false; }
   }
+  const balance=element('div',undefined,'lab-strip')
   const paint = () => {
     const state = replay.snapshot(CHART_HISTORY);
+    if(linked){
+      const totals=accountTotals(linked.account(),{...state.paper,reference:state.latest.close})
+      balance.replaceChildren()
+      for(const [name,amount] of [['Paper equity',totals.equity],['Available',totals.available],['Open P/L',state.paper.marked??0]]){
+        const cell=element('div')
+        cell.append(element('small',name),element('strong',amount.toLocaleString('en-US',{style:'currency',currency:'USD'})))
+        balance.append(cell)
+      }
+    }
     const { open, high, low, close, volume } = state.latest;
-    info.textContent = 'Last '+formatPrice(state.latest.close)+' · Replay clock · ' + new Date(state.time).toISOString() + ' · ' + state.revealed + ' revealed';
+    info.textContent = 'Last '+formatPrice(close)+' · '+new Date(state.time).toISOString().slice(0,16).replace('T',' ')+' UTC';
     dataStats.textContent = 'Latest input candle · Open ' + formatPrice(open) + ' · High ' + formatPrice(high) +
       ' · Low ' + formatPrice(low) + ' · Close ' + formatPrice(close) + ' · Volume ' + formatPrice(volume) +
       ' · SMA (5 closed chart candles) ' + (state.sma5 === null ? '—' : formatPrice(state.sma5));
     if (week) {
       const trades = state.paper.closed.length;
       goal.textContent = 'Synthetic week · Day ' + practiceDay(state.latest.time, state.metadata) + ' of ' + state.metadata.practiceDays + ' · ' + trades +
-        ' closed paper ' + (trades === 1 ? 'trade' : 'trades') + ' · Practice goal ' + WEEK_GOAL.join('–') +
-        (trades >= WEEK_GOAL[0] && trades <= WEEK_GOAL[1] ? ' · Goal reached' : '');
+        ' closed paper ' + (trades === 1 ? 'trade' : 'trades');
     }
     const finished = state.settled || blocked;
     if (linked) {
+      if(lastWeekBar(state) && !finished) feedback.textContent='Final candle. Settle the week to close any open position and unlock funding.'
       next.disabled = finished;
       play.disabled = finished || lastWeekBar(state);
       next.textContent = lastWeekBar(state) && !finished ? 'Settle paper week' : 'Reveal next candle';
@@ -459,8 +491,8 @@ function replayPanel(host, replay, observe, linked) {
       if (lastWeekBar(replay.snapshot())) pause();
       await persist();
     }
-    paint();
     if (!blocked) feedback.textContent = '';
+    paint();
   }
   next.onclick = () => { pause(); advance(); };
   day.onclick = () => { pause(); advance(24); };
@@ -478,16 +510,20 @@ function replayPanel(host, replay, observe, linked) {
   };
   panel.append(heading, element('small', 'Source · ' + snapshot.metadata.source + ' · UTC · ' + snapshot.metadata.minutes + ' min input'),
     controls, info);
-  if (linked) panel.append(element('small', 'Portfolio Lab linked · Cash and trades save to this local paper account. Open positions settle at the final revealed close.'));
+  if(linked){
+    panel.insertBefore(balance,info)
+    panel.append(element('small','Paper trades save to this account. Open positions settle at the final revealed close.'))
+  }
   if (week) panel.append(goal);
   const dashboard = element('div', undefined, 'studio-dashboard');
   const chartArea = element('section', undefined, 'studio-chart-area');
   scaleBar.setAttribute('role', 'group');
   scaleBar.setAttribute('aria-label', 'Chart scale');
   const more=element('details')
-  more.append(element('summary','Navigation and manual replay'),next,day,scaleBar)
+  more.append(element('summary','Chart tools & manual replay'),day,scaleBar,orderTools,stats,details)
+  controls.append(next)
   if(!week)day.hidden=true
-  chartArea.append(plot,controls,more,orderTools,stats,details,feedback);
+  chartArea.append(plot,controls,more,feedback);
   dashboard.append(chartArea, paper.card);
   panel.insertBefore(dashboard,info.nextSibling);
   host.replaceChildren(panel);
@@ -551,11 +587,11 @@ export function renderStudio(workspace, preferredMarket, owner, observe, portfol
         throw new Error('The linked paper week could not be saved.');
       }
       if (!weekCard.isConnected) return;
-      const linked = { run, save: portfolio.save, refresh: paintAccountAction };
+      const linked = { run, account:()=>portfolio.get(market), save: portfolio.save, refresh: paintAccountAction };
       current = { owner, replay, linked };
       replayPanel(output, replay, observe, linked);
-      output.querySelector('.studio-plot')?.scrollIntoView({block:'center'})
-      weekStatus.textContent = active ? 'Linked week resumed.' : 'Linked week ready.';
+      workspace.scrollIntoView({block:'start'})
+      weekStatus.hidden=true;
       paintAccountAction();
       
     } catch (error) { weekStatus.textContent = error.message; }
@@ -627,12 +663,27 @@ export function renderStudio(workspace, preferredMarket, owner, observe, portfol
   status.setAttribute('role', 'status');
   form.append(details, field('Candle CSV', csv), field('Checkpoint (optional)', backup), load, status);
   const output = element('div', undefined, 'studio-output');
-  if (current?.owner === owner && !current.linked) replayPanel(output, current.replay, observe);
+  const linkedView=location.hash.endsWith('/linked')
+  if (!linkedView && current?.owner === owner && !current.linked) replayPanel(output, current.replay, observe);
   intro.append(form);
   const plan=element('a','Plan trade · Risk & position sizing','button')
   plan.href='#journal/sim'
-  workspace.append(plan,output,weekCard,intro)
-  if(location.hash.endsWith('/linked')&&!linkedButton.hidden) linkedButton.click()
+  const back=element('a','← Portfolio Lab','button')
+  back.href=linkedView?'#portfolio/'+preferredMarket:'#portfolio'
+  const toolbar=element('div',undefined,'lab-toolbar')
+  toolbar.append(back,plan)
+  workspace.append(toolbar,output,weekCard)
+  if(linkedView){
+    weekCard.hidden=true
+    weekStatus.textContent='Loading saved practice market…'
+    workspace.insertBefore(weekStatus,output)
+    if(linkedButton.hidden)weekStatus.textContent='Choose paper capital in Portfolio Lab to begin.'
+    else linkedButton.click()
+  }else{
+    linkedButton.remove()
+    lab.remove()
+    workspace.append(intro)
+  }
   form.onsubmit = async event => {
     event.preventDefault();
     load.disabled = true;

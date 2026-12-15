@@ -1,18 +1,18 @@
 import { storageLock } from './storage-lock.mjs?v=arena-14-r2';
-import { renderPortfolioLab } from './portfolio-lab.mjs?v=arena-14-r2';
+import { renderPortfolioLab } from './portfolio-lab.mjs?v=lab-14-r1';
 import { savePortfolioWeek } from './portfolio.mjs?v=arena-14-r2';
 import { academyDirectory, ambientReflection, renderStudySection, STUDY_SECTIONS } from './academy-library.mjs?v=academy-14-r6';
 import { recordActivity } from './activity.mjs?v=arena-14-r2';
 import { GUIDE_NAME, academyDay, academyGrowth, marketObservation, recordPaperDecision, reinforcementDrills } from './learning.mjs?v=academy-14-r3';
 import { setupNavigation } from './navigation.mjs?v=arena-14-r2';
 import { marketBrief, watchlist } from './market-watch.mjs?v=arena-14-r2';
-import { clearStudio, renderStudio } from './studio.mjs?v=arena-14-r2';
+import { clearStudio, renderStudio } from './studio.mjs?v=lab-14-r1';
 import { DRILLS, exportBook, importBook, newProfile, openStore, PALETTES } from './store.mjs?v=academy-14-r3';
 import { lessonTitles as lessons, lessonChapter, lessonRoute, practiceMarket, recommendationReason } from './practice-learning.mjs?v=academy-14-r3';
 import { LocalIdentity } from './identity.mjs?v=arena-14-r2';
 
 import { journal } from './journal.mjs?v=command-14-r1';
-import {search} from './founder.mjs?v=command-14-r1'
+import {search} from './founder.mjs?v=lab-14-r1'
 import {command} from './command.mjs?v=command-14-r1'
 search(()=>['gold','bitcoin','stocks'].flatMap(m=>lessons.map((l,i)=>[marketNames[m]+' · '+l, '#'+lessonRoute(m,i),'academy lessons'])))
 const workspace = document.querySelector('#workspace');
@@ -628,7 +628,7 @@ function renderHome() {
   next[0].classList.add('primary');
   actions.append(...next);
   if (state.draft) actions.append(node('small', state.draft.session.results.length + ' of 10 decisions saved · ' + state.draft.focus));
-  for (const [label, href] of [['Open Market Studio', '#studio'], ['Review recorded performance', '#performance'], ['Open Portfolio Lab', '#portfolio']]) {
+  for (const [label, href] of [['Review recorded performance', '#performance'], ['Open Portfolio Lab', '#portfolio']]) {
     actions.append(link(label, href, 'button mobile-extra'));
   }
   const training = node('div',undefined,'stack');
@@ -899,17 +899,19 @@ function renderPerformance() {
 
 function render(focus = false) {
   const page = route();
+  const trading = page === 'studio' && (location.hash.endsWith('/linked') || location.hash === '#studio/replay');
+  const tab = page === 'portfolio' ? 'studio' : page;
   const profile = activeProfile();
   const release = document.querySelector('.release');
   release.textContent = page !== 'entrance' && profile ? academyGrowth(profile.state.learning).level : 'V2 · Release 2';
   navigation.hidden = page === 'entrance' || (!guest && !store.book.active);
   syncNavigation();
   for (const anchor of navigation.querySelectorAll('a')) {
-    if (anchor.hash === '#' + page) anchor.setAttribute('aria-current', 'page');
+    if (anchor.hash === '#' + tab) anchor.setAttribute('aria-current', 'page');
     else anchor.removeAttribute('aria-current');
   }
   workspace.replaceChildren();
-  if (page !== 'entrance') workspace.append(node('h1', navigation.querySelector('[href="#' + page + '"]').textContent));
+  if (page !== 'entrance') workspace.append(node('h1', trading ? 'Market Studio' : navigation.querySelector('[href="#' + tab + '"]').textContent));
   if (message) {
     const notice = node('p', message, 'notice');
     notice.setAttribute('role', 'status');
@@ -926,7 +928,7 @@ function render(focus = false) {
   if (page === 'journal') mountJournal('journal', workspace);
   if (page === 'academy') renderAcademy();
   if (page === 'practice') renderPractice();
-  if (page === 'studio') {
+  if (trading) {
     const selected = location.hash.split('/')[1];
     const market = ['gold', 'stocks'].includes(selected) ? selected : activeProfile().market;
     const report = profile.state.learning.daily.find(item => item.day === academyDay());
@@ -959,8 +961,8 @@ function render(focus = false) {
         }
       });
   }
-  if (page === 'portfolio') renderPortfolioLab(workspace, () => activeProfile().portfolio,
-    update => updateProfile(profile => update(profile.portfolio)));
+  if (page === 'portfolio' || (page === 'studio' && !trading)) renderPortfolioLab(workspace, () => activeProfile().portfolio,
+    update => updateProfile(profile => update(profile.portfolio)), profile.market);
   if (page === 'performance') renderPerformance();
   status();
   if (focus) (workspace.querySelector('.record-selected') ?? workspace).focus();
